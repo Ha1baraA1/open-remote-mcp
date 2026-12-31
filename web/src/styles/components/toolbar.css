@@ -1,0 +1,151 @@
+@layer components {
+  .search-field {
+    position: relative;
+    flex: 1 1 13rem;
+    max-width: 22rem;
+    min-width: 0;
+  }
+  .search-field > .icon {
+    position: absolute;
+    inset-inline-start: .6875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .search-field input {
+    width: 100%;
+    min-height: var(--control-height);
+    padding-inline: 2.125rem 2rem;
+    background: var(--surface-input);
+    font-size: .8125rem;
+    text-overflow: ellipsis;
+  }
+  .search-field input:placeholder-shown { padding-inline-end: .625rem; }
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search-field-clear {
+    position: absolute;
+    inset-inline-end: .25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.625rem;
+    height: 1.625rem;
+    min-height: 1.625rem;
+    padding: 0;
+    color: var(--muted-foreground);
+  }
+
+  .page-toolbar, .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+  }
+  .page-toolbar { gap: var(--field-gap); }
+  .filter-group { gap: .375rem; }
+  .realtime-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+  }
+
+  .filter-chip {
+    min-height: var(--control-height);
+    padding: .25rem .6875rem;
+    box-shadow: none;
+    font-size: .8125rem;
+  }
+  .filter-option.button {
+    gap: .25rem;
+    padding-inline: 1rem;
+  }
+  .filter-option .filter-mark {
+    display: none;
+    flex: none;
+    width: .75rem;
+    height: .75rem;
+    stroke-width: 2.5;
+  }
+  /* Trade 1rem of padding for the check and its gap without moving neighbors. */
+  .filter-option.button[aria-pressed="true"] {
+    padding-inline: .5rem;
+  }
+  .filter-option[aria-pressed="true"] .filter-mark { display: block; }
+
+  .filter-chip-count {
+    min-inline-size: 2ch;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: auto;
+    padding: .1875rem;
+    border: 1px solid var(--divider);
+    border-radius: .5rem;
+    background: var(--muted);
+    gap: .125rem;
+    flex: none;
+  }
+  .view-toggle-button {
+    min-height: calc(var(--control-height) - .5rem);
+    padding: .0625rem .5rem;
+    border-color: transparent;
+    border-radius: .375rem;
+    background: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+  }
+  .view-toggle-button[aria-pressed="false"]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    color: var(--foreground);
+  }
+
+  .filter-chip[aria-pressed="true"],
+  .view-toggle-button[aria-pressed="true"],
+  .filter-toggle:is([data-active], [aria-expanded="true"]) {
+    border-color: color-mix(in srgb, var(--selection-ink) 65%, var(--border));
+    background: var(--surface-selected);
+    color: var(--selection-ink);
+    box-shadow: var(--shadow-selected-control);
+  }
+  :root[data-theme="light"] .view-toggle-button[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--card);
+  }
+  :is(.filter-chip, .view-toggle-button)[aria-pressed="true"]:hover,
+  .filter-toggle:is([data-active], [aria-expanded="true"]):hover {
+    border-color: var(--selection-ink);
+  }
+
+  .button[aria-busy="true"][aria-disabled="true"] {
+    cursor: progress;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .spin-refresh { animation: global-spin .8s linear .35s infinite; }
+  }
+  @keyframes global-spin { to { transform: rotate(360deg); } }
+
+  @container work (width < 61rem) {
+    .page-toolbar:not(.grant-toolbar, .execution-toolbar) > .view-toggle { display: none; }
+  }
+
+  @media (width < 48rem) {
+    .search-field {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+    input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 1rem; }
+    .search-field input { font-size: .875rem; }
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="refresh" content="0;url={{.Target}}">
+  <title>{{t .Lang "oauth.return.title"}}</title>
+  <style>
+    {{template "consent-theme" .}}
+    main { max-width: 26rem; text-align: center; }
+    h1 { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.3; }
+    p { margin: 0 0 1.25rem; color: var(--muted-foreground); }
+    a {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 600;
+      padding: .625rem 1.25rem;
+      border-radius: .625rem;
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    a:hover { background: var(--primary-hover); }
+    a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{t .Lang "oauth.return.heading"}}</h1>
+    <p>{{t .Lang "oauth.return.description"}}</p>
+    <a href="{{.Target}}" rel="noreferrer">{{t .Lang "oauth.return.continue"}}</a>
+  </main>
+</body>
+</html>

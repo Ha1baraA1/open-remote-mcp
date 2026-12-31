@@ -1,0 +1,122 @@
+@layer components {
+  .device-redaction, .output-redaction, .redaction-policy, .redaction-group, .redaction-inherited, .redaction-rule-editor:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: .625rem;
+  }
+  .output-redaction, .device-redaction, .redaction-policy { gap: var(--block-gap); }
+  .admin-settings .redaction-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding-block: .5rem;
+    background: var(--card);
+  }
+  .admin-settings .redaction-footer .notice { flex-basis: 100%; }
+  .admin-settings .redaction-group { gap: var(--field-gap); }
+  .redaction-summary { gap: .25rem var(--block-gap); }
+  .redaction-preview-toggle { font: inherit; }
+  .redaction-preview-toggle[aria-expanded=false] .icon { transform: rotate(-90deg); }
+  .redaction-preview-status { display: inline-flex; align-items: center; gap: .375rem; font-size: .875rem; }
+  .redaction-preview-status .icon { color: var(--success); }
+  .redaction-group .notice-body .actions { margin-block-start: .5rem; }
+  .redaction-group [role=group] { scroll-margin-block: .625rem; }
+  .device-redaction :is(.redaction-group, .redaction-policy) + .redaction-group, .redaction-footer {
+    border-block-start: 1px solid var(--divider);
+    padding-block-start: .875rem;
+  }
+  .output-redaction h3 { margin: 0; font-size: .9375rem; font-weight: 600; }
+  .redaction-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .redaction-title-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+  }
+  .redaction-heading h3, .redaction-categories label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .redaction-categories { gap: .5rem 1.25rem; font-size: .875rem; }
+  .redaction-inherited {
+    padding: 0 0 .875rem;
+    border: 0;
+    border-block-end: 1px solid var(--divider);
+    border-radius: 0;
+    background: transparent;
+    gap: .25rem;
+    font-size: .8125rem;
+  }
+  .redaction-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    align-items: start;
+  }
+  .redaction-wide { grid-column: 1 / -1; }
+  .output-redaction input[dir], .output-redaction textarea { font-family: var(--font-mono); font-weight: 400; }
+  .redaction-rule {
+    border: 0;
+    border-block: 1px solid var(--divider);
+    border-radius: .5rem;
+    background: color-mix(in srgb, var(--muted) 34%, var(--background));
+  }
+  .redaction-rule + .redaction-rule {
+    margin-block-start: -.125rem;
+  }
+  .redaction-rule.is-invalid {
+    border: 1px solid var(--danger);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent);
+  }
+  .redaction-rule.is-invalid > .redaction-rule-toggle strong {
+    color: var(--danger);
+  }
+  .redaction-rule > .redaction-field-error { padding: .375rem .75rem; }
+  .admin-settings .redaction-rule:not(.is-invalid) {
+    border: 0;
+    border-block-end: 1px solid var(--divider);
+    border-radius: 0;
+    background: transparent;
+  }
+  .admin-settings .redaction-rule-toggle { padding-inline: .25rem; }
+  .admin-settings .redaction-rule-editor { padding-inline: .25rem; }
+  .redaction-rule-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 2fr) auto;
+    gap: .625rem;
+    align-items: center;
+    width: 100%;
+    padding: .5625rem .75rem;
+    text-align: start;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .redaction-rule-toggle:is(:hover, [aria-expanded=true]) { background: var(--muted); }
+  .redaction-rule-toggle[aria-expanded=false] .icon { transform: rotate(-90deg); }
+  .redaction-rule-toggle :is(strong, code) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .redaction-rule-editor { padding: .75rem; }
+  .redaction-rule-editor .button { justify-self: end; }
+  .redaction-field-error {
+    color: var(--danger);
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  @media (max-width: 48rem) {
+    .redaction-fields { grid-template-columns: minmax(0, 1fr); }
+    .redaction-rule-toggle { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .redaction-rule-toggle code { grid-column: 2 / -1; grid-row: 2; }
+  }
+}

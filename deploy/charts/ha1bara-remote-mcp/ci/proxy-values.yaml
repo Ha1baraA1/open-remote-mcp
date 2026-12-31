@@ -1,0 +1,37 @@
+image:
+  tag: ci-test
+existingSecret: remote-mcp-secrets
+hub:
+  config:
+    public_url: https://mcp.example.com
+    console_origin: https://mcp-console.example.com
+    agent_ws_url: wss://agent.example.com/agent/connect
+    agent_release_base_url: https://releases.example.com/ha1bara-remote-mcp
+    allowed_origins:
+      - https://gemini.google.com
+    trusted_proxy_cidrs:
+      - 192.0.2.2/32
+    console_auth:
+      mode: proxy_header
+      proxy_header:
+        header: Remote-User
+routes:
+  public:
+    enabled: true
+    parentRefs:
+      - name: public-gateway
+        namespace: gateway-system
+        sectionName: https
+  console:
+    enabled: true
+    parentRefs:
+      - name: internal-gateway
+        namespace: gateway-system
+        sectionName: https
+consoleAuth:
+  authelia:
+    enabled: true
+    service:
+      name: authelia
+      namespace: auth-system
+      port: 9091

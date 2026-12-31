@@ -1,0 +1,38 @@
+{
+  "type": "config.ack",
+  "id": "config-1",
+  "payload": {
+    "result": "ok",
+    "state": {
+      "managed_state": "ok",
+      "config_version": 2,
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "effective_config": {
+        "workspace": "/work",
+        "files": {
+          "allowed_roots": [],
+          "deny_names": [],
+          "deny_paths": [],
+          "readonly_paths": []
+        },
+        "search": {
+          "engine": "auto"
+        },
+        "terminal": {
+          "shell": "/bin/sh",
+          "login_env": false,
+          "env": {}
+        }
+      }
+    },
+    "applied_paths": {
+      "workspace": "/work",
+      "shell": "/bin/sh",
+      "allowed_roots": [
+        "/work",
+        "/notes"
+      ]
+    },
+    "stale_sessions": 1
+  }
+}

@@ -1,0 +1,9 @@
+.git
+release/
+coverage.*
+*.test
+**/*.env
+**/*.db
+**/*.db-*
+web/node_modules
+web/dist

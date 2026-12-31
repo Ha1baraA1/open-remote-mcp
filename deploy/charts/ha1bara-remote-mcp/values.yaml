@@ -1,0 +1,107 @@
+image:
+  repository: ghcr.io/ha1baraa1/open-remote-mcp
+  # Set an explicit tag or digest. Release packages pin the published digest.
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Defaults to the release name. Keep the base name at most 47 characters.
+fullnameOverride: ""
+# An existing Secret in the release namespace, with REMOTE_MCP_* keys.
+existingSecret: ""
+goMemoryLimit: 1600MiB
+terminationGracePeriodSeconds: 65
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 2Gi
+podLabels: {}
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+hub:
+  # Serialized directly to hub.json. Use HubConfig field names; no secrets here.
+  config:
+    # Listener ports are part of the chart contract and cannot be changed.
+    listen:
+      public: 0.0.0.0:8080
+      agent: 0.0.0.0:8081
+      admin: 0.0.0.0:8082
+      console: 0.0.0.0:8083
+    public_url: ""
+    console_origin: ""
+    agent_ws_url: ""
+    agent_release_base_url: ""
+    agent_release_verify_keys: []
+    allowed_origins: []
+    trusted_proxy_cidrs: []
+    mcp_auth_mode: oauth_and_pat
+    oauth:
+      access_token_ttl_minutes: 30
+      allowed_redirect_hosts: []
+    console_auth:
+      mode: builtin
+    telemetry:
+      service_name: ha1bara-remote-mcp-hub
+
+# Gateways and their CRDs are supplied by the cluster, never by this chart.
+# Each Route's hostname comes from the corresponding Hub origin above.
+routes:
+  public:
+    enabled: false
+    parentRefs: []
+    labels: {}
+    annotations: {}
+  agent:
+    enabled: false
+    parentRefs: []
+    labels: {}
+    annotations: {}
+  console:
+    enabled: false
+    parentRefs: []
+    labels: {}
+    annotations: {}
+
+consoleAuth:
+  # Set to true when an external non-Envoy proxy/ingress enforces Console auth and rewrites the header.
+  externalProxy: false
+  # Shared Envoy SecurityPolicy in this namespace that already targets this Console Route.
+  existingSecurityPolicy: ""
+  authelia:
+    enabled: false
+    service:
+      name: ""
+      # Empty means the release namespace. Cross-namespace use needs a ReferenceGrant.
+      namespace: ""
+      port: 9091
+    path: /api/authz/ext-authz
+
+networkPolicy:
+  enabled: true
+  # Each list contains Kubernetes NetworkPolicyPeer objects. Ports are fixed.
+  ingress:
+    public:
+      - namespaceSelector:
+          matchLabels:
+            remote-mcp-access: public-gateway
+        podSelector:
+          matchLabels:
+            remote-mcp-access: public-gateway
+    agent: []
+    admin: []
+    # Only the authenticating internal Envoy data plane may reach proxy-header Console.
+    console:
+      - namespaceSelector:
+          matchLabels:
+            remote-mcp-console-access: envoy
+        podSelector:
+          matchLabels:
+            remote-mcp-console-access: envoy
+  # When egress is specified and allowClusterDNS is true, UDP/TCP 53 to kube-dns is prepended.
+  allowClusterDNS: false

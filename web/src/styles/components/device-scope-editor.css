@@ -1,0 +1,324 @@
+@layer components {
+  .credential-form {
+    width: 100%;
+    justify-items: stretch;
+    gap: .875rem;
+  }
+
+  .credential-form .inline-copy-row:has(> input[type="radio"]) { flex-wrap: nowrap; }
+
+  .credential-field-error {
+    color: var(--danger);
+    font-size: .8125rem;
+  }
+
+  .credential-claim-hint {
+    margin-top: -.125rem;
+    font-size: .8125rem;
+    line-height: 1.4;
+  }
+
+  .form-group-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    margin-bottom: .375rem;
+    color: var(--foreground);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .device-scope-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5625rem;
+    width: 100%;
+    min-width: 0;
+    font-weight: 400;
+  }
+
+  .device-scope-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.375rem;
+  }
+
+  .device-scope-mode-option {
+    display: inline-flex;
+    align-items: center;
+    gap: .4375rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .device-scope-mode-option:has(input:disabled) {
+    opacity: .65;
+    cursor: not-allowed;
+  }
+
+  .device-scope-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .375rem .5rem;
+    min-width: 0;
+  }
+
+  .device-scope-toolbar .search-field {
+    flex: 1 1 13rem;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .device-scope-toolbar .search-field input {
+    min-height: 2rem;
+    padding-block: .25rem;
+    font-size: .8125rem;
+  }
+
+  .device-scope-batch-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+  }
+
+  .device-scope-batch-actions > .button {
+    min-height: 1.875rem;
+    padding: .1875rem .5rem;
+    font-size: .75rem;
+  }
+
+  .device-scope-filter-meta {
+    color: var(--muted-foreground);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+
+  .device-scope-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 12.75rem;
+    border: 0;
+    border-block: 1px solid var(--divider);
+    border-radius: .5rem;
+    --scroll-surface: color-mix(in srgb, var(--muted) 38%, var(--background));
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  @media (min-height: 55rem) {
+    .device-scope-list {
+      max-height: 15.75rem;
+    }
+  }
+
+  .modal--drawer .device-scope-list {
+    max-height: clamp(15rem, calc(100dvh - 19rem), 30rem);
+  }
+
+  .device-scope-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .375rem .625rem;
+    min-width: 0;
+    padding: .4375rem .625rem;
+  }
+
+  .device-scope-row + .device-scope-row {
+    border-top: 1px solid var(--divider);
+  }
+
+  .device-scope-row.is-disallowed .device-scope-meta {
+    opacity: .72;
+  }
+
+  .device-scope-row.is-disabled {
+    background: color-mix(in srgb, var(--muted) 62%, var(--background));
+  }
+
+  .device-scope-device {
+    display: grid;
+    flex: 1 1 11rem;
+    gap: .125rem;
+    min-width: 0;
+  }
+
+  .device-scope-check {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem .5rem;
+    min-width: 0;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  .device-scope-check:has(input:disabled) {
+    cursor: default;
+  }
+
+  .device-scope-check code {
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .device-scope-meta {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+    padding-inline-start: 1.5rem;
+    color: var(--muted-foreground);
+    font-size: .75rem;
+    line-height: 1.35;
+  }
+
+  .device-scope-detail .device-scope-meta {
+    padding-inline-start: 0;
+  }
+
+  .device-scope-description {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .device-scope-disabled-note {
+    flex: none;
+    color: var(--warning);
+    white-space: nowrap;
+  }
+
+  .device-scope-control {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: end;
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+
+  .device-scope-select {
+    min-height: 1.875rem;
+    max-width: 100%;
+    padding: .1875rem .5rem;
+    font-size: .8125rem;
+  }
+
+  .device-scope-summary-bar {
+    display: grid;
+    gap: .1875rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .device-scope-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .1875rem .5rem;
+    line-height: 1.4;
+  }
+
+  .device-scope-stat-warn {
+    color: var(--warning);
+  }
+
+  .device-scope-note {
+    font-size: .75rem;
+    line-height: 1.4;
+  }
+
+  .device-scope-risk {
+    display: flex;
+    align-items: flex-start;
+    gap: .375rem;
+    color: var(--warning);
+    font-size: .8125rem;
+    line-height: 1.4;
+  }
+
+  .device-scope-risk .icon {
+    width: .9375rem;
+    height: .9375rem;
+    margin-top: .125rem;
+  }
+
+  .device-scope-empty {
+    padding: .625rem .75rem;
+    border: 0;
+    border-block: 1px solid var(--divider);
+    border-radius: .5rem;
+    background: color-mix(in srgb, var(--muted) 38%, var(--background));
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+  }
+
+  .device-scope-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .375rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .device-scope-inline code {
+    padding: .0625rem .3125rem;
+    border-radius: .3rem;
+    background: var(--muted);
+    font-size: .75rem;
+  }
+
+  .device-scope-detail {
+    display: grid;
+    gap: .625rem;
+    min-width: 0;
+  }
+
+  .device-scope-detail-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem .5rem;
+    font-size: .875rem;
+  }
+
+  .device-scope-collapse-toggle {
+    justify-self: start;
+    min-height: 1.875rem;
+    padding: .1875rem .625rem;
+    font-size: .75rem;
+  }
+
+  @media (width <= 26rem) {
+    .device-scope-control {
+      flex-basis: 100%;
+      justify-content: start;
+      padding-inline-start: 1.5rem;
+      margin-inline-start: 0;
+    }
+
+    .device-scope-select {
+      width: 100%;
+    }
+  }
+}

@@ -1,0 +1,126 @@
+@layer components {
+  .empty-state {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    min-height: clamp(11rem, 30dvh, 17rem);
+    gap: .625rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .empty-state.compact { min-height: min(10rem, 28dvh); padding-block: 1rem; }
+  .empty-state > .empty-icon {
+    width: 2rem;
+    height: 2rem;
+    color: var(--muted-foreground);
+  }
+  .empty-state h2 { text-wrap: balance; }
+  .last-read time {
+    display: inline-block;
+    max-width: 100%;
+    text-wrap: balance;
+  }
+  .empty-state > .hint { max-width: 36rem; text-wrap: pretty; }
+  .empty-state > a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+  .detail-hint {
+    align-self: center;
+    margin: auto;
+    padding: 1rem;
+    color: var(--muted-foreground);
+    font-size: .875rem;
+    text-align: center;
+  }
+
+  /* Reserve space immediately, but let fast reads finish without a flash. */
+  @keyframes show-loading { from { opacity: 0; } to { opacity: 1; } }
+  .loading-state, .loading-toolbar, .loading-delay {
+    animation: show-loading 0s .15s backwards;
+  }
+  .loading-state { min-width: 0; }
+  .page:has(> .page-loading), .page-loading { align-content: center; }
+  [data-loading-kind="list"] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: clamp(9.75rem, 30dvh, 17rem);
+    gap: .875rem;
+    padding-block: 1rem;
+    text-align: center;
+  }
+  .loading-caption { font-size: .8125rem; color: var(--muted-foreground); }
+  .loading-mark {
+    width: 3.25rem;
+    height: 3.25rem;
+    overflow: visible;
+    color: var(--foreground);
+  }
+  .page-loading .loading-mark { width: 4rem; height: 4rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Only the shell moves. The terminal stays upright through the turn. */
+    .loading-mark .brand-shell {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: loading-turn 2.25s ease-in-out infinite;
+    }
+    .loading-mark .brand-shell path {
+      --offset: -42px;
+      animation: loading-split 2.25s ease-in-out infinite;
+    }
+    .loading-mark .brand-shell path:last-child { --offset: 42px; }
+    @keyframes loading-split {
+      0%, 8%, 82%, 100% { transform: translateY(0); }
+      25%, 65% { transform: translateY(var(--offset)); }
+    }
+    @keyframes loading-turn {
+      0%, 23% { transform: rotate(0); }
+      67%, 100% { transform: rotate(1turn); }
+    }
+  }
+  @media (forced-colors: active) {
+    .loading-mark .brand-shell { stroke: CanvasText; }
+  }
+  .loading-toolbar {
+    display: flex;
+    gap: .75rem;
+    height: var(--control-height);
+  }
+  .loading-count, .loading-toolbar span, .loading-rows span {
+    background: color-mix(in srgb, var(--muted-foreground) 15%, transparent);
+    border-radius: .25rem;
+  }
+  .loading-count {
+    display: inline-block;
+    vertical-align: middle;
+    width: 6em;
+    height: .75rem;
+  }
+  .loading-toolbar span:first-child { width: min(60%, 22rem); }
+  .loading-toolbar span:last-child { width: min(30%, 9rem); }
+  .loading-rows > div {
+    display: grid;
+    align-items: center;
+    gap: 8%;
+  }
+  .loading-rows > div + div { border-top: 1px solid var(--divider); }
+  .loading-rows span { height: .75rem; }
+  .loading-rows > div:nth-child(2) span:nth-child(2) { width: 64%; }
+  .loading-rows > div:nth-child(3) span:first-child { width: 75%; }
+  [data-loading-kind="settings"] .loading-rows > div {
+    grid-template-columns: min(28%, 9rem) minmax(0, 1fr) min(21%, 4.5rem);
+    min-height: 4.25rem;
+  }
+  [data-loading-kind="settings"] .loading-rows span:nth-child(2) { max-width: 16rem; }
+  [data-loading-kind="settings"] .loading-rows span:last-child { height: var(--control-height); }
+  [data-loading-kind="detail"] .loading-rows > div {
+    grid-template-columns: 22% 1fr;
+    min-height: 2.25rem;
+    border: 0;
+  }
+  [data-loading-kind="detail"] .loading-rows span:last-child { display: none; }
+}

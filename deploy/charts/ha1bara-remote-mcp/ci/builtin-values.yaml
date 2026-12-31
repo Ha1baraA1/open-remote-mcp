@@ -1,0 +1,11 @@
+image:
+  tag: ci-test
+existingSecret: remote-mcp-secrets
+hub:
+  config:
+    public_url: https://mcp.example.com
+    console_origin: https://mcp-console.example.com
+    agent_ws_url: wss://agent.example.com/agent/connect
+    agent_release_base_url: https://releases.example.com/ha1bara-remote-mcp
+    allowed_origins:
+      - https://gemini.google.com

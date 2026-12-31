@@ -1,0 +1,9 @@
+{
+  "type": "runtime.set",
+  "id": "runtime-1",
+  "payload": {
+    "debug": true,
+    "log_output": "file",
+    "log_directory": "/home/operator/.local/state/agent/logs"
+  }
+}

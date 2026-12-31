@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg">
+  <title>Remote MCP</title>
+  <script nonce="CONSOLE_CSP_NONCE">
+    (() => {
+      let saved = null;
+      try {
+        saved = localStorage.getItem('remote-mcp.theme');
+        if (localStorage.getItem('remote-mcp.rail.slim') === '1') {
+          document.documentElement.dataset.initialSlim = '';
+        }
+      } catch {
+        // Ignore storage errors.
+      }
+      const mode = saved === 'light' || saved === 'dark' ? saved : 'system';
+      document.documentElement.dataset.theme =
+        mode === 'system'
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+          : mode;
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/index.css">
+</head>
+<body>
+  <div id="root">
+    <div class="app app-boot" aria-hidden="true">
+      <aside class="sidebar sidebar-rail"><span class="nav-link"></span></aside>
+      <header class="app-header"></header>
+      <main></main>
+    </div>
+  </div>
+  <noscript>JavaScript is required to use Remote MCP Console. / 请启用 JavaScript 以使用控制台。</noscript>
+  <script type="module" src="/src/console.tsx"></script>
+</body>
+</html>

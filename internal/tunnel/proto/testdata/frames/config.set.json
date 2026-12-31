@@ -1,0 +1,28 @@
+{
+  "type": "config.set",
+  "id": "config-1",
+  "payload": {
+    "config_version": 2,
+    "base_version": 0,
+    "base_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "config_schema": 1,
+    "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "content": {
+      "workspace": "/work",
+      "files": {
+        "allowed_roots": [],
+        "deny_names": [],
+        "deny_paths": [],
+        "readonly_paths": []
+      },
+      "search": {
+        "engine": "auto"
+      },
+      "terminal": {
+        "shell": "/bin/sh",
+        "login_env": false,
+        "env": {}
+      }
+    }
+  }
+}

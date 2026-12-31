@@ -1,0 +1,179 @@
+# 此示例可选，未纳入 Helm chart。使用其他 Prometheus 实例时，按其选择器调整 release 和访问策略。
+# 下方名称和选择器对应 Helm release remote-mcp、namespace ha1bara-remote-mcp；更换 release 时一并调整。
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: remote-mcp-hub
+  namespace: ha1bara-remote-mcp
+  labels:
+    release: prom-stack
+spec:
+  jobLabel: app
+  selector:
+    matchLabels:
+      app: remote-mcp-hub
+  podMetricsEndpoints:
+    - port: admin
+      path: /metrics
+      interval: 30s
+---
+# 已有策略允许 Prometheus 抓取 Hub 时，可省略此段。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: remote-mcp-prometheus
+  namespace: ha1bara-remote-mcp
+spec:
+  podSelector:
+    matchLabels:
+      app: remote-mcp-hub
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              operator.prometheus.io/name: prom-stack-kube-prometheus-prometheus
+      ports:
+        - protocol: TCP
+          port: 8082
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: remote-mcp-hub
+  namespace: ha1bara-remote-mcp
+  labels:
+    release: prom-stack
+spec:
+  groups:
+    - name: hub-health
+      rules:
+        - alert: RemoteMCPHubMetricsUnavailable
+          expr: absent(up{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"} == 1)
+          for: 5m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP Hub 指标持续无法抓取
+        - alert: RemoteMCPHubNotReady
+          expr: max(remote_mcp_hub_ready{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}) == 0
+          for: 2m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: critical
+          annotations:
+            summary: Remote MCP Hub 持续未就绪
+        - alert: RemoteMCPHubHighHTTP5xxRate
+          expr: |
+            sum by (listener) (
+              rate(remote_mcp_http_requests_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin",status_class="5xx"}[5m])
+            ) > 0.05
+          for: 5m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP Hub 监听端口持续返回 5xx
+        - alert: RemoteMCPHubDBCleanupFailing
+          expr: remote_mcp_db_cleanup_consecutive_failures{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"} >= 2
+          for: 1m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 数据库定期清理连续失败
+        - alert: RemoteMCPHubHighMemory
+          expr: |
+            go_memstats_alloc_bytes{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"} > 1.4e9
+            or process_resident_memory_bytes{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"} > 1.7e9
+          for: 5m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP Hub 内存接近运行上限
+    - name: security-and-auth
+      rules:
+        - alert: RemoteMCPHubPaused
+          expr: max(remote_mcp_hub_paused{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}) == 1
+          for: 30m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP Hub 已持续暂停工具执行
+        - alert: RemoteMCPAuthRateLimitSpike
+          expr: |
+            sum by (limiter) (
+              increase(remote_mcp_auth_rate_limited_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}[5m])
+            ) >= 20
+          for: 5m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 认证限流拒绝次数增加
+    - name: workload-and-tunnel
+      rules:
+        # 只在预期至少一台 Agent 常在线的部署中保留此规则。
+        - alert: RemoteMCPNoAgentOnline
+          expr: |
+            max(
+              remote_mcp_tunnel_devices_online{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}
+              and on (namespace, job, endpoint, instance)
+              (up{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"} == 1)
+            ) == 0
+          for: 10m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 持续没有在线 Agent
+        - alert: RemoteMCPToolOrJobErrorSpike
+          expr: |
+            (
+              sum(increase(remote_mcp_execution_outcomes_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin",mode="sync",source="hub",reason=~"unavailable|internal_error"}[10m]))
+              + sum(increase(remote_mcp_execution_outcomes_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin",mode="sync",source="executor",reason="panic"}[10m]))
+            ) >= 10
+            or (
+              sum(increase(remote_mcp_execution_outcomes_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin",mode="async",source="hub",reason=~"unavailable|internal_error"}[10m]))
+              + sum(increase(remote_mcp_execution_outcomes_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin",mode="async",source="executor",reason="panic"}[10m]))
+              + sum(increase(remote_mcp_job_result_persist_errors_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}[10m]))
+            ) >= 5
+          for: 10m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 已确认的平台故障增多
+        - alert: RemoteMCPJobsOrphaned
+          expr: max(remote_mcp_jobs_active{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin",status="orphaned"}) > 0
+          for: 5m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 作业持续处于断联状态
+        - alert: RemoteMCPReconcilerRetryLoop
+          expr: |
+            sum by (kind) (
+              increase(remote_mcp_reconciler_retries_total{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}[10m])
+            ) >= 6
+          for: 10m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 配置或更新持续重试
+        - alert: RemoteMCPPendingApprovalsHigh
+          expr: sum(remote_mcp_approvals_pending{namespace="ha1bara-remote-mcp",job="remote-mcp-hub",endpoint="admin"}) >= 10
+          for: 15m
+          labels:
+            namespace: ha1bara-remote-mcp
+            severity: warning
+          annotations:
+            summary: Remote MCP 待审批队列持续积压

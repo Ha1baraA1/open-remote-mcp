@@ -1,0 +1,9 @@
+/hub
+/agent
+/probe
+*.test
+*.out
+coverage.html
+
+.playwright-cli
+deploy/compose/.env

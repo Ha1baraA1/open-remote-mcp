@@ -1,0 +1,81 @@
+# The Hub serves the Console on its management listener.
+# Its authentication policy binds the Console Route directly with targetRefs.
+# Copy this file and select an image tag or digest when using a source chart.
+existingSecret: remote-mcp-secrets
+
+hub:
+  config:
+    public_url: https://mcp.example.com
+    console_origin: https://mcp-console.example.com
+    agent_ws_url: wss://agent.example.com/agent/connect
+    # Configure trusted release keys before enabling installer downloads.
+    # agent_release_base_url: https://releases.example.com/ha1bara-remote-mcp
+    # agent_release_verify_keys: []
+    allowed_origins:
+      - https://gemini.google.com
+    # Replace with the actual Envoy source addresses observed by the Hub.
+    trusted_proxy_cidrs:
+      - 192.0.2.2/32
+    oauth:
+      allowed_redirect_hosts:
+        - oauth-redirect.googleusercontent.com
+    console_auth:
+      mode: proxy_header
+      proxy_header:
+        header: Remote-User
+    telemetry:
+      service_name: ha1bara-remote-mcp-hub
+      otlp_endpoint: http://alloy.monitoring.svc.cluster.local:4318
+
+routes:
+  public:
+    enabled: true
+    parentRefs:
+      - name: replace-with-public-gateway
+        namespace: gateway-system
+        sectionName: https
+  console:
+    enabled: true
+    parentRefs:
+      - name: replace-with-internal-gateway
+        namespace: gateway-system
+        sectionName: https
+
+consoleAuth:
+  # For an existing policy, set existingSecurityPolicy and disable authelia below.
+  # That policy must target remote-mcp-console when the release is remote-mcp.
+  # existingSecurityPolicy: existing-console-auth
+  authelia:
+    enabled: true
+    service:
+      name: replace-with-authelia-service
+      namespace: replace-with-authelia-namespace
+      port: 9091
+    # Reuse the endpoint verified by the shared Edge profile.
+    path: /api/authz/ext-authz
+
+networkPolicy:
+  ingress:
+    # Replace with actual private Agent CIDRs or internal Gateway peers.
+    agent:
+      - ipBlock:
+          cidr: 192.0.2.0/24
+    admin:
+      # If required by your CNI, restrict probe sources to actual node CIDRs.
+      - ipBlock:
+          cidr: 192.0.2.0/24
+      - namespaceSelector:
+          matchLabels:
+            remote-mcp-access: admin
+        podSelector:
+          matchLabels:
+            remote-mcp-access: admin
+    # Only the internal Envoy data plane may reach the proxy-header listener.
+    console:
+      - namespaceSelector:
+          matchLabels:
+            remote-mcp-console-access: envoy
+        podSelector:
+          matchLabels:
+            remote-mcp-console-access: envoy
+  # Omit egress to leave outbound traffic to cluster policy.

@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Console Web
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install, test, and build Console
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+
+  chart:
+    name: Helm Chart
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: azure/setup-helm@v4
+      - name: Validate and package chart
+        run: |
+          REMOTE_MCP_REQUIRE_HELM=1 go test -mod=readonly -count=1 ./deploy/charts ./cmd/chart-release
+          helm package deploy/charts/ha1bara-remote-mcp --destination /tmp/chart-preview
+
+  go-test:
+    name: Go & PostgreSQL 18
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: postgres
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d postgres"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      TEST_JOB_POSTGRES_DSN: postgres://postgres:ci_test_password@127.0.0.1:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install runtime test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tmux ripgrep zsh
+      - name: Build embedded Console assets
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Vet and cross-compile checks
+        run: |
+          go mod tidy -diff
+          go vet ./...
+          cross_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$cross_dir"' EXIT
+          export CGO_ENABLED=0 GOFLAGS=-buildvcs=false
+          GOOS=windows GOARCH=amd64 go vet ./...
+          GOOS=windows GOARCH=amd64 go test -exec=true -run='^$' ./...
+          GOOS=windows GOARCH=arm64 go build -mod=readonly -o "$cross_dir/agent-arm64.exe" ./cmd/agent
+          GOOS=android GOARCH=arm64 go vet ./cmd/agent ./internal/...
+          GOOS=android GOARCH=arm64 go test -exec=true -run='^$' ./cmd/agent ./internal/...
+          for arch in arm64 amd64; do
+            GOOS=darwin GOARCH="$arch" go vet ./cmd/agent ./internal/...
+            GOOS=darwin GOARCH="$arch" go test -exec=true -run='^$' ./cmd/agent ./internal/...
+            if GOOS=darwin GOARCH="$arch" go list -deps ./cmd/agent | grep -nE '^(encoding/gob$|go\.opentelemetry\.io/|google\.golang\.org/protobuf(/|$))'; then
+              echo "Forbidden dependency in darwin/$arch cmd/agent" >&2
+              exit 1
+            fi
+          done
+          GOOS=linux GOARCH=arm64 go build -mod=readonly -o "$cross_dir/agent-arm64" ./cmd/agent
+      - name: Run full Go test suite
+        run: |
+          go test -race -count=1 -timeout=15m ./...
+
+  hub-image:
+    name: Hub Container Build
+    runs-on: ubuntu-24.04
+    needs: [web, chart, go-test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and verify Hub image
+        run: |
+          docker buildx build \
+            --file deploy/Dockerfile \
+            --load \
+            --tag remote-mcp-hub:ci \
+            --build-arg "BUILD_SOURCE_REF=${GITHUB_REF_NAME}" \
+            --build-arg "BUILD_SOURCE_COMMIT=${GITHUB_SHA}" \
+            .
+          docker run --rm remote-mcp-hub:ci -build-info

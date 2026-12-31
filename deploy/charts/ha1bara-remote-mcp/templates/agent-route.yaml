@@ -1,0 +1,6 @@
+{{- define "remote-mcp.agentPaths" -}}
+- path: {type: Exact, value: /agent/connect}
+{{- end -}}
+
+{{- include "remote-mcp.route" (dict "root" . "listener" "agent" "port" 8081
+    "origin" .Values.hub.config.agent_ws_url "matches" (include "remote-mcp.agentPaths" .)) -}}

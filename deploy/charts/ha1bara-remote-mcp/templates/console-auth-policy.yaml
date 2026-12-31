@@ -1,0 +1,37 @@
+{{- if .Values.consoleAuth.authelia.enabled }}
+# The gateway must remove any client-supplied Remote-User before extAuth,
+# then forward only the value returned by Authelia to the Hub.
+# Preserve X-Console-Reauth-Confirm, Sec-Fetch-Site and Origin on the client
+# request forwarded to the Hub for Console Reauth and origin checks.
+# When the namespace already has a shared Authelia profile, merge this Route
+# target into that policy and set consoleAuth.existingSecurityPolicy instead.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ include "remote-mcp.fullname" . }}-console-authelia
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "remote-mcp.labels" . | nindent 4 }}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ include "remote-mcp.fullname" . }}-console
+  extAuth:
+    failOpen: false
+    headersToExtAuth:
+      - Cookie
+      - X-Forwarded-Proto
+      - X-Forwarded-Host
+      - X-Forwarded-Uri
+      - X-Forwarded-Method
+    http:
+      backendRefs:
+        - name: {{ .Values.consoleAuth.authelia.service.name | quote }}
+          namespace: {{ default .Release.Namespace .Values.consoleAuth.authelia.service.namespace | quote }}
+          port: {{ .Values.consoleAuth.authelia.service.port }}
+      # Reuse the endpoint/path already verified by the shared Edge profile.
+      path: {{ .Values.consoleAuth.authelia.path | quote }}
+      headersToBackend:
+        - Remote-User
+{{- end }}

@@ -1,0 +1,22 @@
+name: Feature request / 功能建议
+description: Describe a task you want to accomplish. 说明你想完成的任务。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use English or 简体中文. Use fictional examples and keep credentials and private data out of the issue.
+        可用中文或英文填写。请使用虚构示例，避免提交凭据和隐私数据。
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case / 使用场景
+      description: What are you trying to do, and what gets in the way? 你想完成什么操作？目前遇到了什么限制？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Desired behavior / 期望行为
+      description: Give an example. If it needs new access, explain which devices or tools it should cover. 请举例说明。如果需要新增权限，请注明涉及的设备或工具。
+    validations:
+      required: true

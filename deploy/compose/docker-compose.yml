@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: remote_mcp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run bash init.sh to generate .env}
+      POSTGRES_DB: remote_mcp
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U remote_mcp -d remote_mcp"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  hub:
+    image: ${HUB_IMAGE:-ghcr.io/ha1baraa1/open-remote-mcp:latest}
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile
+    user: "${HUB_UID:-65532}:${HUB_GID:-65532}"
+    restart: unless-stopped
+    stop_grace_period: 65s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      REMOTE_MCP_DATABASE_URL: postgres://remote_mcp:${POSTGRES_PASSWORD}@postgres:5432/remote_mcp?sslmode=disable
+      REMOTE_MCP_ADMIN_TOKEN: ${REMOTE_MCP_ADMIN_TOKEN:?Run bash init.sh to generate .env}
+      REMOTE_MCP_CONSOLE_SESSION_KEY: ${REMOTE_MCP_CONSOLE_SESSION_KEY:?Run bash init.sh to generate .env}
+      REMOTE_MCP_OAUTH_KEY: ${REMOTE_MCP_OAUTH_KEY:?Run bash init.sh to generate .env}
+      REMOTE_MCP_SECRET_ENCRYPTION_KEY: ${REMOTE_MCP_SECRET_ENCRYPTION_KEY:-}
+      REMOTE_MCP_BOOTSTRAP_ADMIN_USERNAME: ${REMOTE_MCP_BOOTSTRAP_ADMIN_USERNAME:-}
+      REMOTE_MCP_BOOTSTRAP_ADMIN_PASSWORD: ${REMOTE_MCP_BOOTSTRAP_ADMIN_PASSWORD:-}
+    ports:
+      - "${PUBLIC_BIND:-127.0.0.1:8080}:8080"
+      - "${AGENT_BIND:-127.0.0.1:8081}:8081"
+      - "${ADMIN_BIND:-127.0.0.1:8082}:8082"
+      - "${CONSOLE_BIND:-127.0.0.1:8083}:8083"
+    volumes:
+      - ./hub.json:/etc/remote-mcp/hub.json:ro
+    command: ["-config", "/etc/remote-mcp/hub.json", "-mode", "hub"]
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  postgres_data:

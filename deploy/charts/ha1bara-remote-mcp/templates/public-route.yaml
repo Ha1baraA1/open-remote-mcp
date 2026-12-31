@@ -1,0 +1,18 @@
+{{- define "remote-mcp.publicPaths" -}}
+- path: {type: Exact, value: /mcp}
+- path: {type: Exact, value: /.well-known/oauth-protected-resource}
+- path: {type: Exact, value: /.well-known/oauth-protected-resource/mcp}
+- path: {type: Exact, value: /.well-known/oauth-authorization-server}
+- path: {type: Exact, value: /.well-known/openid-configuration}
+- path: {type: Exact, value: /oauth/register}
+- path: {type: Exact, value: /oauth/authorize}
+- path: {type: Exact, value: /oauth/login}
+- path: {type: PathPrefix, value: /oauth/login/oidc}
+- path: {type: Exact, value: /oauth/consent}
+- path: {type: Exact, value: /oauth/token}
+- path: {type: Exact, value: /oauth/revoke}
+- path: {type: PathPrefix, value: /oidc}
+{{- end -}}
+
+{{- include "remote-mcp.route" (dict "root" . "listener" "public" "port" 8080
+    "origin" .Values.hub.config.public_url "matches" (include "remote-mcp.publicPaths" .)) -}}

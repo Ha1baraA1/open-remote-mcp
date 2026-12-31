@@ -1,0 +1,11 @@
+{{- include "remote-mcp.validate" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "remote-mcp.fullname" . }}-config
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "remote-mcp.labels" . | nindent 4 }}
+data:
+  hub.json: |
+    {{- .Values.hub.config | mustToPrettyJson | nindent 4 }}

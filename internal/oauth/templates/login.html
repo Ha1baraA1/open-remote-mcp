@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{t .Lang "oauth.login.title"}}</title>
+  <style>
+    {{template "consent-theme" .}}
+    main { max-width: 26rem; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 600;
+      font-size: .875rem;
+      color: var(--muted-foreground);
+      margin-bottom: 1.25rem;
+    }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: .5rem;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-family: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, monospace;
+      font-size: .8125rem;
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0 0 .375rem;
+      font-size: 1.375rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+      overflow-wrap: anywhere;
+    }
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: var(--muted-foreground);
+      overflow-wrap: anywhere;
+    }
+    .notice-error {
+      margin: 0 0 1rem;
+      padding: .75rem .875rem;
+      border-radius: .625rem;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-fg);
+      font-size: .875rem;
+      overflow-wrap: anywhere;
+    }
+    form { display: grid; gap: 1rem; min-width: 0; }
+    label {
+      display: grid;
+      gap: .375rem;
+      min-width: 0;
+      font-size: .8125rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      overflow-wrap: anywhere;
+    }
+    input, button {
+      font: inherit;
+      border-radius: .625rem;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.25rem;
+      padding: .5625rem .75rem;
+      border: 1px solid var(--input-border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: .875rem;
+      font-weight: 400;
+    }
+    input:focus-visible {
+      border-color: var(--focus-ring);
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -2px;
+    }
+    button {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      padding: .625rem 1.25rem;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    button:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin: 1.25rem 0 .875rem;
+      color: var(--muted-foreground);
+      font-size: .8125rem;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--border);
+    }
+    .provider { margin-top: .625rem; min-width: 0; }
+    .provider:first-of-type { margin-top: 0; }
+    .provider button {
+      min-width: 0;
+      padding: .5625rem 1rem;
+      border: 1px solid var(--input-border);
+      background: transparent;
+      color: var(--foreground);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .provider button:hover {
+      background: var(--muted);
+      border-color: var(--primary);
+    }
+    @media (max-width: 480px) {
+      main { padding: 1.25rem; }
+    }
+    @media (max-width: 360px) {
+      body { padding: 1rem .75rem; }
+      main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span>Remote MCP</span>
+    </div>
+    <h1>{{t .Lang "oauth.login.heading"}}</h1>
+    <p class="subtitle">{{t .Lang "oauth.login.description"}}</p>
+    {{if .Failed}}<p class="notice-error error" role="alert">{{t .Lang "oauth.login.invalid_credentials"}}</p>{{end}}
+    <form action="/oauth/login" method="post">
+      <input type="hidden" name="flow_id" value="{{.FlowID}}">
+      <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+      <label>{{t .Lang "oauth.login.username"}}<input name="username" type="text" autocomplete="username" value="{{.Username}}" required{{if not .Username}} autofocus{{end}} maxlength="64"></label>
+      <label>{{t .Lang "oauth.login.password"}}<input type="password" name="password" autocomplete="current-password" required{{if .Username}} autofocus{{end}} maxlength="1024"></label>
+      <button type="submit">{{t .Lang "oauth.login.submit"}}</button>
+    </form>
+    {{if .Providers}}
+    <p class="divider">{{t .Lang "oauth.login.other_methods"}}</p>
+    {{range .Providers}}
+    <form class="provider" action="/oauth/login/oidc/{{.ID}}" method="post">
+      <input type="hidden" name="flow_id" value="{{$.FlowID}}">
+      <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+      <button type="submit">{{.Name}}</button>
+    </form>
+    {{end}}
+    {{end}}
+  </main>
+</body>
+</html>

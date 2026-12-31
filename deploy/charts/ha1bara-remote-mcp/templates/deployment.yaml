@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "remote-mcp.fullname" . }}-hub
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "remote-mcp.labels" . | nindent 4 }}
+spec:
+  # The Hub holds a database lease; rolling or parallel replicas are unsupported.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "remote-mcp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- mergeOverwrite (deepCopy .Values.podLabels) (include "remote-mcp.labels" . | fromYaml) | toYaml | nindent 8 }}
+      annotations:
+        checksum/config: {{ .Values.hub.config | mustToJson | sha256sum | quote }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: hub
+          image: {{ include "remote-mcp.image" . | quote }}
+          imagePullPolicy: {{ if kindIs "string" .Values.image }}IfNotPresent{{ else }}{{ .Values.image.pullPolicy }}{{ end }}
+          args: ["-config", "/etc/remote-mcp/hub.json", "-mode", "hub"]
+          env:
+            - name: GOMEMLIMIT
+              value: {{ .Values.goMemoryLimit | quote }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.existingSecret | quote }}
+          ports:
+            - name: public
+              containerPort: 8080
+            - name: agent
+              containerPort: 8081
+            - name: admin
+              containerPort: 8082
+            - name: console
+              containerPort: 8083
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            periodSeconds: 1
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: admin
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/remote-mcp
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "remote-mcp.fullname" . }}-config
+      {{- range $key := list "nodeSelector" "tolerations" "affinity" }}
+      {{- with index $.Values $key }}
+      {{ $key }}:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- end }}

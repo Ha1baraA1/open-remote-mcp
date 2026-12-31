@@ -1,0 +1,13 @@
+{
+  "device_id": "sandbox-linux",
+  "hub_ws_url": "wss://agent.example.com/agent/connect",
+  "token_env": "REMOTE_MCP_AGENT_TOKEN",
+  "workspace": "/work",
+  "files": {"allowed_roots": ["/work"]},
+  "terminal": {"shell": "/bin/sh", "login_env": false},
+  "local_restrictions": {
+    "root_boundaries": ["/work"],
+    "ask_tools": ["run_command"],
+    "deny_tools": ["session_start", "session_send", "session_read", "session_list", "session_kill"]
+  }
+}

@@ -1,0 +1,40 @@
+@layer components {
+  .toggle-switch-track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    width: 2rem;
+    height: 1.125rem;
+    padding: .125rem;
+    border: 1px solid var(--control-edge);
+    border-radius: 1rem;
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .toggle-switch-track::before {
+    content: '';
+    width: .75rem;
+    height: .75rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .toggle-switch[aria-checked="true"] .toggle-switch-track {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .toggle-switch[aria-checked="true"] .toggle-switch-track::before {
+    transform: translateX(calc(1rem - 2px));
+  }
+
+  .toggle-switch:disabled .toggle-switch-track { opacity: .52; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .toggle-switch-track::before {
+      transition: transform 150ms ease;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "job.progress",
+  "id": "job-1",
+  "payload": {
+    "stream": "stdout",
+    "chunk": "hello\n",
+    "dropped_chunks": 2
+  }
+}

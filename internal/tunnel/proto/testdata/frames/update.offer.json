@@ -1,0 +1,16 @@
+{
+  "type": "update.offer",
+  "payload": {
+    "revision": 2,
+    "offer": {
+      "version": "v1.2.4",
+      "tunnel_proto": 1,
+      "os": "linux",
+      "arch": "amd64",
+      "variant": "standard",
+      "url": "https://release.example/v1.2.4/linux/amd64/agent",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 8192
+    }
+  }
+}

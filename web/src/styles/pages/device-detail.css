@@ -1,0 +1,302 @@
+@layer pages {
+  .side-drawer-header:has(.device-detail-heading) {
+    align-items: center;
+    border-bottom-color: var(--border);
+  }
+  .side-drawer-body:has(.device-detail-overview) {
+    container: device-details / inline-size;
+    scroll-padding-block: var(--block-gap);
+  }
+  .device-detail-heading .device-identity {
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content) auto 1fr;
+    gap: 0 .375rem;
+  }
+  .device-detail-heading .card-icon {
+    grid-row: 1 / 3;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-inline-end: .25rem;
+    background: var(--surface-hover);
+    color: var(--foreground);
+  }
+  .device-detail-heading .device-identity-name code {
+    font-size: 1.0625rem;
+    white-space: normal;
+    word-break: break-all;
+    user-select: text;
+  }
+  .device-detail-heading .copy-inline {
+    width: var(--compact-height);
+    height: var(--compact-height);
+  }
+  .device-detail-status {
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .125rem .75rem;
+    font-size: .8125rem;
+    color: var(--muted-foreground);
+  }
+
+  .device-detail-description { margin-block: -.375rem .625rem; }
+  .device-description {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .125rem .5rem;
+  }
+  .device-description .device-summary { display: contents; }
+  .device-description .device-card-summary {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    color: var(--foreground);
+    user-select: text;
+  }
+  .device-description .device-summary-label { font-size: .8125rem; color: var(--muted-foreground); }
+  .device-description .device-summary-toggle {
+    width: auto;
+    justify-self: start;
+    min-height: var(--control-height);
+    padding-inline: .25rem;
+    margin-inline-start: -.25rem;
+    font-size: .8125rem;
+  }
+  .device-note-button {
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline: .375rem;
+    font-size: .8125rem;
+  }
+  .device-detail-description .device-description-form { width: 100%; }
+  .device-description-actions { justify-self: stretch; row-gap: .375rem; }
+  .device-description-actions > .hint { font-size: .75rem; }
+  .device-description-actions > .actions { margin-inline-start: auto; }
+
+  .device-detail-section, .device-detail-telemetry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: .5rem;
+  }
+  .device-detail-section:not(.device-detail-overview), .device-detail-lifecycle {
+    margin-top: var(--block-gap);
+    padding-top: var(--block-gap);
+    border-top: 1px solid var(--border);
+  }
+  .device-detail-section h3 { font-size: .9375rem; }
+  .device-detail-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+  }
+  .device-detail-section .device-facts {
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    gap: .5rem .75rem;
+    align-items: baseline;
+  }
+  .device-detail-section .device-facts:empty { display: none; }
+  .device-detail-overview .device-facts { grid-template-columns: clamp(6.375rem, 36%, 8.625rem) minmax(0, 1fr); }
+  .device-label-short { display: none; }
+  .device-detail-section code {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: .8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .device-reported-version { font-weight: 600; }
+  .device-detail-telemetry { font-variant-numeric: tabular-nums; }
+
+  .device-disclosure { min-width: 0; }
+  .device-disclosure > summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-height);
+    gap: .375rem;
+    border-radius: var(--control-radius);
+    color: var(--selection-ink);
+    font-size: .8125rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .device-disclosure > summary::-webkit-details-marker { display: none; }
+  .device-disclosure > summary .icon { width: 1rem; height: 1rem; }
+  .device-disclosure[open] > summary .icon { transform: rotate(90deg); }
+  .device-disclosure > summary:hover { background: var(--surface-hover); }
+  .device-disclosure > .device-facts { margin-top: .375rem; }
+
+  .device-environment-actions, .device-lifecycle-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: -.375rem;
+  }
+  .device-environment-actions .button, .device-lifecycle-actions .button {
+    justify-content: start;
+    gap: .625rem;
+    min-width: 0;
+    min-height: max(2.375rem, var(--control-height));
+    padding: .3125rem .375rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: .875rem;
+    white-space: normal;
+    text-align: start;
+  }
+  .device-environment-actions .button .icon { color: var(--selection-ink); }
+  :is(.device-environment-actions, .device-lifecycle-actions) .button:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--surface-hover);
+  }
+  .device-environment-actions {
+    grid-template-columns: minmax(0, 1fr) fit-content(40%);
+    align-items: center;
+    column-gap: .375rem;
+  }
+  .device-environment-actions .button { grid-column: 1; }
+  .device-environment-actions a.button { color: var(--link-ink); }
+  .device-environment-actions a.button .icon { color: inherit; }
+  .device-environment-actions a.button:hover { text-decoration: underline; }
+  .device-environment-actions .badge {
+    grid-column: 2;
+    justify-self: end;
+    max-width: 100%;
+    margin-inline-end: .375rem;
+    padding: 0;
+    background: transparent;
+    text-align: end;
+    font-size: .8125rem;
+    font-weight: 400;
+  }
+  .device-environment-actions .button:is(:disabled, [aria-disabled="true"]) {
+    color: var(--muted-foreground);
+    background: transparent;
+  }
+  .device-environment-actions .button:disabled .icon { color: inherit; }
+  .device-root-count {
+    margin-inline-start: auto;
+    text-align: end;
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  .device-detail-roots, .device-detail-capabilities, .device-auth-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .375rem;
+    padding: 0;
+    list-style: none;
+  }
+  .device-detail-roots {
+    margin-block: .375rem .75rem;
+    padding-inline-start: .875rem;
+    border-inline-start: 2px solid var(--border);
+  }
+
+  .device-detail-visibility-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: 0 .375rem;
+    border: 0;
+    border-radius: var(--control-radius);
+    background: transparent;
+    color: var(--foreground);
+    font-size: .8125rem;
+    cursor: pointer;
+  }
+  .device-detail-visibility-switch:hover { background: var(--surface-hover); }
+  .device-detail-visibility-switch[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+  .device-detail-visibility-hint { font-size: .8125rem; }
+  .device-detail-section.device-detail-authorizations { padding-top: .5rem; gap: .25rem; }
+  .device-auth-toggle.button {
+    justify-content: start;
+    width: calc(100% + .5rem);
+    gap: .25rem .375rem;
+    flex-wrap: wrap;
+    white-space: normal;
+    padding-inline: .25rem;
+    margin-inline-start: -.25rem;
+    font: inherit;
+    color: var(--foreground);
+  }
+  .device-auth-toggle .icon { color: var(--selection-ink); }
+  .device-auth-toggle[aria-expanded="true"] .icon { transform: rotate(90deg); }
+  .device-auth-count {
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .device-auth-list { gap: 0; }
+  .device-auth-list li + li { border-top: 1px solid var(--border); }
+  .device-auth-link {
+    display: inline-block;
+    min-height: 1.5rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .device-auth-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .125rem .625rem;
+    padding-block: .5rem;
+  }
+  .device-auth-link:hover { text-decoration-thickness: 2px; }
+  .device-auth-hint, .device-auth-kind {
+    color: var(--muted-foreground);
+    font-size: .75rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .device-auth-hint { flex-basis: 100%; }
+  .device-auth-access {
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+    font-weight: 400;
+  }
+  .device-auth-unincluded-prompt { font-size: .8125rem; }
+  .device-detail-lifecycle { padding-top: .5rem; }
+  .device-detail-lifecycle > summary { color: var(--muted-foreground); font-weight: 600; }
+  .device-lifecycle-actions .button.danger { color: var(--danger); }
+
+  @container device-details (width < 23rem) {
+    .device-label-short { display: inline; }
+    .device-label-full { display: none; }
+  }
+
+  .device-detail-paths h4 { margin-block: .75rem .375rem; font-size: .875rem; }
+  .device-detail-capabilities li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; overflow-wrap: anywhere; }
+  .device-detail-capabilities p { flex-basis: 100%; }
+
+  .agent-runtime-debug { gap: .25rem; }
+  .agent-runtime-current, .agent-runtime-restore {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem var(--field-gap);
+    align-items: center;
+  }
+  .agent-runtime-current > p { flex-basis: 100%; }
+  .agent-runtime-restore {
+    padding-top: var(--block-gap);
+    border-top: 1px solid var(--divider);
+  }
+  .agent-runtime-restore .hint { flex: 1 1 12rem; }
+  .agent-runtime-undo { margin-inline-end: auto; }
+  .agent-runtime-draft { color: var(--selection-ink); }
+  .agent-runtime-path {
+    font-family: var(--font-mono);
+    scroll-margin-block: var(--block-gap) 4rem;
+  }
+  .agent-runtime-path + .hint { font-weight: 400; }
+}

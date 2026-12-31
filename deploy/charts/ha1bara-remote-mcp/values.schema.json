@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Remote MCP Hub chart values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "imagePullSecrets", "fullnameOverride", "existingSecret", "goMemoryLimit", "resources", "podLabels", "podAnnotations", "nodeSelector", "tolerations", "affinity", "hub", "routes", "consoleAuth", "networkPolicy"],
+  "properties": {
+    "global": {"type": "object"},
+    "image": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*((:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)+)?(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}(@sha256:[a-f0-9]{64})?|@sha256:[a-f0-9]{64})$"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "tag", "digest", "pullPolicy"],
+          "properties": {
+            "repository": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*((:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)+)?$"},
+            "tag": {"type": "string", "pattern": "^$|^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},
+            "digest": {"type": "string", "pattern": "^$|^sha256:[a-f0-9]{64}$"},
+            "pullPolicy": {"type": "string", "enum": ["Always", "IfNotPresent", "Never"]}
+          },
+          "anyOf": [
+            {"properties": {"tag": {"minLength": 1}}},
+            {"properties": {"digest": {"minLength": 1}}}
+          ]
+        }
+      ]
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {"name": {"$ref": "#/definitions/resourceName"}}
+      }
+    },
+    "fullnameOverride": {"type": "string", "maxLength": 47, "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+    "existingSecret": {"$ref": "#/definitions/resourceName"},
+    "goMemoryLimit": {"type": "string", "minLength": 1},
+    "terminationGracePeriodSeconds": {"type": "integer", "minimum": 1, "maximum": 600},
+    "resources": {"type": "object"},
+    "podLabels": {"$ref": "#/definitions/stringMap"},
+    "podAnnotations": {"$ref": "#/definitions/stringMap"},
+    "nodeSelector": {"$ref": "#/definitions/stringMap"},
+    "tolerations": {"type": "array", "items": {"type": "object"}},
+    "affinity": {"type": "object"},
+    "hub": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config"],
+      "properties": {
+        "config": {
+          "type": "object",
+          "description": "HubConfig fields are passed through to the application; the chart only constrains its deployment contract.",
+          "required": ["listen", "public_url", "console_origin", "mcp_auth_mode", "console_auth"],
+          "properties": {
+            "listen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["public", "agent", "admin", "console"],
+              "properties": {
+                "public": {"enum": ["0.0.0.0:8080"]},
+                "agent": {"enum": ["0.0.0.0:8081"]},
+                "admin": {"enum": ["0.0.0.0:8082"]},
+                "console": {"enum": ["0.0.0.0:8083"]}
+              }
+            },
+            "public_url": {"$ref": "#/definitions/httpsOrigin"},
+            "console_origin": {"$ref": "#/definitions/httpsOrigin"},
+            "mcp_auth_mode": {"type": "string", "enum": ["oauth_and_pat", "pat_only"]},
+            "oauth": {"type": "object"},
+            "trusted_proxy_cidrs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "console_auth": {
+              "type": "object",
+              "required": ["mode"],
+              "properties": {
+                "mode": {"type": "string", "enum": ["builtin", "proxy_header"]},
+                "builtin": {"type": "object"},
+                "proxy_header": {
+                  "type": "object",
+                  "properties": {"header": {"type": "string", "minLength": 1}}
+                }
+              },
+              "allOf": [
+                {
+                  "if": {"properties": {"mode": {"const": "builtin"}}},
+                  "then": {"not": {"required": ["proxy_header"]}}
+                },
+                {
+                  "if": {"properties": {"mode": {"const": "proxy_header"}}},
+                  "then": {"not": {"required": ["builtin"]}}
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"mcp_auth_mode": {"const": "pat_only"}}},
+              "then": {"not": {"required": ["oauth"]}}
+            }
+          ]
+        }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["public", "agent", "console"],
+      "properties": {
+        "public": {"$ref": "#/definitions/route"},
+        "agent": {"$ref": "#/definitions/route"},
+        "console": {"$ref": "#/definitions/route"}
+      }
+    },
+    "consoleAuth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["externalProxy", "existingSecurityPolicy", "authelia"],
+      "properties": {
+        "externalProxy": {"type": "boolean"},
+        "existingSecurityPolicy": {"type": "string", "maxLength": 253, "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"},
+        "authelia": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "service", "path"],
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "service": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "namespace", "port"],
+              "properties": {
+                "name": {"type": "string", "maxLength": 63, "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+                "namespace": {"type": "string", "maxLength": 63, "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+                "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+              }
+            },
+            "path": {"type": "string", "pattern": "^/"}
+          }
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "ingress"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "allowClusterDNS": {"type": "boolean"},
+        "ingress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["public", "agent", "admin", "console"],
+          "properties": {
+            "public": {"$ref": "#/definitions/peers"},
+            "agent": {"$ref": "#/definitions/peers"},
+            "admin": {"$ref": "#/definitions/peers"},
+            "console": {"$ref": "#/definitions/peers"}
+          }
+        },
+        "egress": {
+          "description": "Omit to leave egress unmanaged. An explicit list enables egress isolation, and [] allows no outbound connections through this policy.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "to": {"$ref": "#/definitions/peers"},
+              "ports": {"type": "array", "items": {"type": "object"}}
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "resourceName": {"type": "string", "minLength": 1, "maxLength": 253, "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"},
+    "httpsOrigin": {"type": "string", "pattern": "^https://[^/?#@\\s]+$"},
+    "stringMap": {"type": "object", "additionalProperties": {"type": "string"}},
+    "labelSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "matchLabels": {"$ref": "#/definitions/stringMap"},
+        "matchExpressions": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "peers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "namespaceSelector": {"$ref": "#/definitions/labelSelector"},
+          "podSelector": {"$ref": "#/definitions/labelSelector"},
+          "ipBlock": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cidr"],
+            "properties": {
+              "cidr": {"type": "string", "minLength": 1},
+              "except": {"type": "array", "items": {"type": "string", "minLength": 1}}
+            }
+          }
+        },
+        "oneOf": [
+          {"required": ["ipBlock"], "not": {"anyOf": [{"required": ["namespaceSelector"]}, {"required": ["podSelector"]}]}},
+          {"not": {"required": ["ipBlock"]}, "anyOf": [{"required": ["namespaceSelector"]}, {"required": ["podSelector"]}]}
+        ]
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "parentRefs", "labels", "annotations"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "labels": {"$ref": "#/definitions/stringMap"},
+        "annotations": {"$ref": "#/definitions/stringMap"},
+        "parentRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {"$ref": "#/definitions/resourceName"},
+              "namespace": {"type": "string", "minLength": 1, "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+              "sectionName": {"type": "string", "minLength": 1, "maxLength": 253},
+              "group": {"enum": ["gateway.networking.k8s.io"]},
+              "kind": {"enum": ["Gateway"]},
+              "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+            }
+          }
+        }
+      },
+      "if": {"properties": {"enabled": {"const": true}}},
+      "then": {"properties": {"parentRefs": {"minItems": 1}}}
+    }
+  }
+}

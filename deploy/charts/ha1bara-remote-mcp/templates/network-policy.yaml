@@ -1,0 +1,37 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $restrictEgress := or (hasKey .Values.networkPolicy "egress") .Values.networkPolicy.allowClusterDNS }}
+{{- $ingress := list }}
+{{- $ports := dict "public" 8080 "agent" 8081 "admin" 8082 "console" 8083 }}
+{{- range $listener := list "public" "agent" "admin" "console" }}
+  {{- with index $.Values.networkPolicy.ingress $listener }}
+    {{- $ingress = append $ingress (dict "from" . "ports" (list (dict "protocol" "TCP" "port" (index $ports $listener)))) }}
+  {{- end }}
+{{- end }}
+{{- $egress := default list .Values.networkPolicy.egress }}
+{{- if .Values.networkPolicy.allowClusterDNS }}
+  {{- $dnsRule := dict "to" (list (dict "namespaceSelector" (dict "matchLabels" (dict "kubernetes.io/metadata.name" "kube-system")) "podSelector" (dict "matchLabels" (dict "k8s-app" "kube-dns")))) "ports" (list (dict "protocol" "UDP" "port" 53) (dict "protocol" "TCP" "port" 53)) }}
+  {{- $egress = concat (list $dnsRule) $egress }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "remote-mcp.fullname" . }}-hub
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "remote-mcp.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "remote-mcp.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    {{- if $restrictEgress }}
+    - Egress
+    {{- end }}
+  ingress:
+    {{- toYaml $ingress | nindent 4 }}
+  {{- if $restrictEgress }}
+  egress:
+    {{- toYaml $egress | nindent 4 }}
+  {{- end }}
+{{- end }}

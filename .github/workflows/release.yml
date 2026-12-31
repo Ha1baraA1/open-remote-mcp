@@ -1,0 +1,161 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-hub:
+    name: Hub Image & Helm Chart
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: azure/setup-helm@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push Hub image
+        id: build
+        env:
+          AGENT_RELEASE_VERIFY_KEYS: ${{ vars.AGENT_RELEASE_VERIFY_KEYS }}
+        run: |
+          set -euo pipefail
+          repo_lc="$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          image_repo="ghcr.io/${repo_lc}"
+          version="${GITHUB_REF_NAME}"
+          meta_file="$(mktemp)"
+          build_args=(
+            --file deploy/Dockerfile
+            --platform linux/amd64,linux/arm64
+            --push
+            --metadata-file "$meta_file"
+            --tag "${image_repo}:${version}"
+            --build-arg "BUILD_SOURCE_REF=${version}"
+            --build-arg "BUILD_SOURCE_COMMIT=${GITHUB_SHA}"
+            --build-arg "AGENT_RELEASE_VERIFY_KEYS=${AGENT_RELEASE_VERIFY_KEYS}"
+          )
+          case "$version" in
+            *-*) ;;
+            *) build_args+=(--tag "${image_repo}:latest") ;;
+          esac
+          docker buildx build "${build_args[@]}" .
+          echo "image_repo=${image_repo}" >> "$GITHUB_OUTPUT"
+          echo "meta_file=${meta_file}" >> "$GITHUB_OUTPUT"
+      - name: Package and push Helm chart to GHCR OCI
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME}"
+          chart_version="${version#v}"
+          owner_lc="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          go run -mod=readonly ./cmd/chart-release \
+            --version "$chart_version" \
+            --app-version "$version" \
+            --image-repository "${{ steps.build.outputs.image_repo }}" \
+            --image-tag "$version" \
+            --metadata "${{ steps.build.outputs.meta_file }}" \
+            --out chart-release
+          helm lint --strict chart-release/*.tgz \
+            --values deploy/charts/ha1bara-remote-mcp/ci/builtin-values.yaml
+          printf '%s' "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io \
+            --username "${{ github.actor }}" --password-stdin
+          helm push "chart-release/ha1bara-remote-mcp-${chart_version}.tgz" "oci://ghcr.io/${owner_lc}/charts"
+
+  release-agent:
+    name: Signed Agent Catalog & GitHub Release
+    runs-on: ubuntu-24.04
+    if: ${{ vars.AGENT_RELEASE_VERIFY_KEYS != '' }}
+    environment: agent-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build signed Agent release matrix
+        env:
+          AGENT_RELEASE_SIGNING_KEYS: ${{ secrets.AGENT_RELEASE_SIGNING_KEYS }}
+          AGENT_RELEASE_VERIFY_KEYS: ${{ vars.AGENT_RELEASE_VERIFY_KEYS }}
+        run: |
+          set -euo pipefail
+          go run -mod=readonly ./cmd/agent-release build \
+            --version "${GITHUB_REF_NAME}" \
+            --out staged-release \
+            --verify-keys "${AGENT_RELEASE_VERIFY_KEYS}"
+      - name: Stage static release catalog for GitHub Pages
+        env:
+          AGENT_RELEASE_VERIFY_KEYS: ${{ vars.AGENT_RELEASE_VERIFY_KEYS }}
+        run: |
+          set -euo pipefail
+          mkdir -p pages-root/releases
+          owner_lc="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          repo_name="${GITHUB_REPOSITORY#*/}"
+          pages_base="https://${owner_lc}.github.io/${repo_name}/releases"
+          if curl -fsSL "${pages_base}/index.json" -o /tmp/prev-index.json 2>/dev/null; then
+            for ver in $(jq -r '.releases[]?.version // empty' /tmp/prev-index.json); do
+              if [[ "$ver" != "${GITHUB_REF_NAME}" ]]; then
+                mkdir -p "pages-root/releases/${ver}"
+                curl -fsSL "${pages_base}/${ver}/release.json" -o "pages-root/releases/${ver}/release.json"
+                for rel in $(jq -r '(.assets[]?.path, .installers[]?.path) // empty' "pages-root/releases/${ver}/release.json"); do
+                  mkdir -p "pages-root/releases/${ver}/$(dirname "$rel")"
+                  curl -fsSL "${pages_base}/${ver}/${rel}" -o "pages-root/releases/${ver}/${rel}"
+                done
+              fi
+            done
+          fi
+          go run -mod=readonly ./cmd/agent-release publish \
+            --version "${GITHUB_REF_NAME}" \
+            --dir staged-release \
+            --verify-keys "${AGENT_RELEASE_VERIFY_KEYS}" \
+            --store dir \
+            --store-dir pages-root/releases
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-root
+      - uses: actions/deploy-pages@v4
+      - name: Attach flat Agent binaries to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME}"
+          mkdir -p gh-assets
+          cp staged-release/release.json "gh-assets/release-${ver}.json"
+          cp staged-release/linux/amd64/agent "gh-assets/ha1bara-remote-mcp-agent-${ver}-linux-amd64"
+          cp staged-release/linux/arm64/agent "gh-assets/ha1bara-remote-mcp-agent-${ver}-linux-arm64"
+          cp staged-release/darwin/amd64/agent "gh-assets/ha1bara-remote-mcp-agent-${ver}-darwin-amd64"
+          cp staged-release/darwin/arm64/agent "gh-assets/ha1bara-remote-mcp-agent-${ver}-darwin-arm64"
+          cp staged-release/android/arm64/agent "gh-assets/ha1bara-remote-mcp-agent-${ver}-android-arm64"
+          cp staged-release/windows/amd64/agent.zip "gh-assets/ha1bara-remote-mcp-agent-${ver}-windows-amd64.zip"
+          cp staged-release/windows/arm64/agent.zip "gh-assets/ha1bara-remote-mcp-agent-${ver}-windows-arm64.zip"
+          (cd gh-assets && sha256sum * > SHA256SUMS)
+          prerelease_flag=()
+          case "$ver" in
+            *-*) prerelease_flag=(--prerelease) ;;
+          esac
+          if gh release view "$ver" >/dev/null 2>&1; then
+            gh release upload "$ver" gh-assets/* --clobber
+          else
+            gh release create "$ver" gh-assets/* --generate-notes "${prerelease_flag[@]}"
+          fi

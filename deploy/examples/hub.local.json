@@ -1,0 +1,29 @@
+{
+  "listen": {
+    "public": "127.0.0.1:8080",
+    "agent": "127.0.0.1:8081",
+    "admin": "127.0.0.1:8082",
+    "console": "127.0.0.1:8083"
+  },
+  "public_url": "http://127.0.0.1:8080",
+  "console_origin": "http://127.0.0.1:8083",
+  "agent_ws_url": "ws://127.0.0.1:8081/agent/connect",
+  "allow_insecure_loopback": true,
+  "mcp_auth_mode": "pat_only",
+  "console_auth": {"mode": "builtin", "builtin": {}},
+  "jobs": {
+    "max_jobs_per_device": 8,
+    "max_args_bytes": 4194304,
+    "max_retained_jobs": 500,
+    "default_approval_ttl_seconds": 1800,
+    "queued_timeout_seconds": 300,
+    "default_timeout_seconds": 600,
+    "max_timeout_seconds": 7200,
+    "orphan_grace_seconds": 120,
+    "retention_days": 7
+  },
+  "telemetry": {
+    "service_name": "ha1bara-remote-mcp-hub",
+    "otlp_endpoint": ""
+  }
+}

@@ -1,0 +1,18 @@
+{{- range $name, $port := dict "public" 8080 "agent" 8081 "admin" 8082 "console" 8083 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "remote-mcp.fullname" $ }}-{{ $name }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "remote-mcp.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "remote-mcp.selectorLabels" $ | nindent 4 }}
+  ports:
+    - name: {{ $name }}
+      port: {{ $port }}
+      targetPort: {{ $name }}
+{{- end }}

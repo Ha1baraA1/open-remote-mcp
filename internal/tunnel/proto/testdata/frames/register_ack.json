@@ -1,0 +1,7 @@
+{
+  "type": "register_ack",
+  "payload": {
+    "proto": 1,
+    "conn_id": 7
+  }
+}

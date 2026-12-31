@@ -1,0 +1,26 @@
+{
+  "listen": {
+    "public": "127.0.0.1:8080",
+    "agent": "127.0.0.1:8081",
+    "admin": "127.0.0.1:8082",
+    "console": "127.0.0.1:8083"
+  },
+  "public_url": "http://127.0.0.1:8080",
+  "console_origin": "http://127.0.0.1:8083",
+  "agent_ws_url": "ws://127.0.0.1:8081/agent/connect",
+  "allowed_origins": ["https://gemini.google.com"],
+  "allow_insecure_loopback": true,
+  "mcp_auth_mode": "oauth_and_pat",
+  "oauth": {
+    "access_token_ttl_minutes": 30,
+    "allowed_redirect_hosts": ["oauth-redirect.googleusercontent.com"],
+    "allow_loopback_redirects": true
+  },
+  "console_auth": {
+    "mode": "builtin",
+    "builtin": {
+      "session_ttl_minutes": 480,
+      "session_idle_minutes": 60
+    }
+  }
+}

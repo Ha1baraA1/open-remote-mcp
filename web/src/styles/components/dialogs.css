@@ -1,0 +1,153 @@
+@layer components {
+  .modal {
+    --modal-width: 31rem;
+    width: min(var(--modal-width), calc(100% - 2rem));
+    max-width: none;
+    max-height: min(84dvh, 48rem);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--panel-radius);
+    background: var(--surface-overlay);
+    color: var(--foreground);
+    box-shadow: var(--shadow-modal);
+    overflow: auto;
+  }
+  .modal:focus-visible { outline: none; }
+  .modal--wide { --modal-width: 48rem; }
+  .modal[role="alertdialog"] { --modal-width: 28rem; }
+  .modal--structured[open] { display: flex; flex-direction: column; overflow: hidden; }
+  .modal::backdrop { background: var(--backdrop); }
+  .modal.modal--underlay::backdrop { background: transparent; }
+  .modal-content { display: grid; gap: var(--block-gap); padding: var(--panel-padding); overflow-wrap: anywhere; }
+  .modal-content h2 { font-size: 1.0625rem; font-weight: 600; }
+  .modal-content > .actions { justify-content: end; }
+  .modal--structured > .modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .modal-header, .side-drawer-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem var(--panel-padding);
+    border-bottom: 1px solid var(--divider);
+    background: var(--surface-overlay);
+  }
+  .modal-header-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+    min-width: 0;
+    gap: .25rem;
+  }
+  .modal-header .side-drawer-close { align-self: start; }
+  .modal-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 auto;
+    align-content: start;
+    min-height: 0;
+    gap: var(--block-gap);
+    padding: var(--panel-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .modal-body--loading {
+    min-height: min(18rem, 35dvh);
+    align-content: center;
+  }
+  /* Local covers move with the content, revealing a shadow only at scrollable edges. */
+  .modal-body, .device-scope-list {
+    --scroll-surface: var(--surface-overlay);
+    --scroll-shadow: rgb(0 0 0 / 14%);
+    background:
+      linear-gradient(var(--scroll-surface) 50%, transparent) top / 100% 1.5rem local,
+      linear-gradient(transparent, var(--scroll-surface) 50%) bottom / 100% 1.5rem local,
+      linear-gradient(var(--scroll-shadow), transparent) top / 100% .75rem scroll,
+      linear-gradient(transparent, var(--scroll-shadow)) bottom / 100% .75rem scroll;
+    background-repeat: no-repeat;
+    background-color: var(--scroll-surface);
+  }
+  .modal-footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: .5rem;
+    padding: .75rem var(--panel-padding);
+    border-top: 1px solid var(--divider);
+    background: var(--surface-overlay);
+  }
+  .modal-footer .button { max-width: 100%; white-space: normal; }
+  .field.confirm-target { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+  .confirm-target code { user-select: all; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .confirm-target [role="status"] { color: var(--muted-foreground); font-size: .8125rem; font-weight: 400; }
+  .confirm-target .matched { color: var(--success); }
+  .confirm-target .mismatch { color: var(--danger); }
+
+  @media (width < 30rem) {
+    .modal { width: min(var(--modal-width), calc(100% - 1rem)); max-height: 94dvh; }
+    .modal-footer { gap: .375rem; }
+    .modal-footer .button { padding-inline: .5rem; }
+  }
+
+  .modal--drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(30rem, 92vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity .18s ease, transform .18s ease, display .18s allow-discrete, overlay .18s allow-discrete;
+  }
+  .modal--drawer[open] { opacity: 1; transform: translateX(0); }
+  .modal--drawer[open].modal--exiting { opacity: 0; transform: translateX(100%); }
+  .modal--drawer::backdrop {
+    opacity: 0;
+    transition: opacity .18s ease, display .18s allow-discrete, overlay .18s allow-discrete;
+  }
+  .modal--drawer[open]::backdrop { opacity: 1; }
+  .modal--drawer[open].modal--exiting::backdrop { opacity: 0; }
+  @starting-style {
+    .modal--drawer[open] { opacity: 0; transform: translateX(100%); }
+    .modal--drawer[open]::backdrop { opacity: 0; }
+  }
+  .modal--drawer .modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+  }
+  .side-drawer-heading { flex: 1; min-width: 0; }
+  .side-drawer-close { flex: none; width: var(--control-height); height: var(--control-height); padding: 0; }
+  .side-drawer-body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--panel-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  @media (width < 48rem) {
+    .modal--drawer { inset: 0; width: 100vw; border-inline-start: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal--drawer, .modal--drawer::backdrop { transition: none; }
+  }
+}

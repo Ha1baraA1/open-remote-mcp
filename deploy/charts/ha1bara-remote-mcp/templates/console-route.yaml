@@ -1,0 +1,7 @@
+{{- define "remote-mcp.consolePaths" -}}
+- path: {type: PathPrefix, value: /}
+{{- end -}}
+
+{{/* Use the internal Gateway and its private HTTPS listener only. */}}
+{{- include "remote-mcp.route" (dict "root" . "listener" "console" "port" 8083
+    "origin" .Values.hub.config.console_origin "matches" (include "remote-mcp.consolePaths" .)) -}}

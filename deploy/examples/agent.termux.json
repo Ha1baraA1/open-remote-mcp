@@ -1,0 +1,9 @@
+{
+  "device_id": "phone",
+  "hub_ws_url": "wss://agent.example.com/agent/connect",
+  "token_env": "REMOTE_MCP_AGENT_TOKEN",
+  "workspace": "/data/data/com.termux/files/home/workspace",
+  "local_restrictions": {"ask_tools": []},
+  "allowed_release_origins": ["https://releases.example.com"],
+  "memory_limit_mib": 0
+}

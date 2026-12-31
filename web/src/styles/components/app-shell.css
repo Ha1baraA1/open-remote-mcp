@@ -1,0 +1,133 @@
+@layer components {
+  .app {
+    --top-height: 3.5rem;
+    --rail-width: 14rem;
+    --gutter: 1rem;
+    display: grid;
+    grid-template-rows: var(--top-height) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+    background: var(--background);
+  }
+  :root:not([data-theme]) .app-boot { display: none; }
+
+  .skip-link {
+    position: fixed;
+    z-index: var(--z-popover);
+    top: .5rem;
+    left: .5rem;
+    transform: translateY(calc(-100% - .75rem));
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { transform: none; }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--background);
+  }
+  main:focus { outline: none; }
+
+  .page {
+    --page-limit: 96.25rem;
+    --page-inset: var(--gutter);
+    width: 100%;
+    max-width: var(--page-limit);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    align-content: start;
+    gap: var(--section-gap);
+    padding-block: 1.25rem 2rem;
+  }
+  .page:has(> .page-frame) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  .page-loading {
+    display: grid;
+    align-content: start;
+    min-height: min(18rem, 45dvh);
+    padding-block: .25rem;
+  }
+
+  @media (width < 61.25rem) {
+    .app {
+      --top-height: 3rem;
+      height: 100dvh;
+    }
+    .app-header { grid-row: 1; }
+    main { grid-row: 2; }
+    .app:not(:has(.page-frame)) {
+      height: auto;
+      min-height: 100dvh;
+    }
+    .page:has(> .page-frame) {
+      padding-top: .875rem;
+    }
+  }
+
+  @media (48rem <= width < 61.25rem) {
+    .app { --gutter: 1.5rem; }
+  }
+
+  @media (width >= 61.25rem) {
+    .app {
+      --gutter: 1.5rem;
+      height: 100dvh;
+      grid-template: var(--top-height) minmax(0, 1fr) / var(--rail-width) minmax(0, 1fr);
+    }
+    .app.is-rail-slim, :root[data-initial-slim] .app-boot {
+      --rail-width: 4.25rem;
+    }
+    main {
+      grid-column: 2;
+      grid-row: 2;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+    .app-boot main, main:has(.page-frame, .page-loading) {
+      overflow: hidden;
+      scrollbar-gutter: auto;
+    }
+    /* Keep the content centered but let the scrollport reach both edges of main. */
+    .page:has(> .page-frame) {
+      --page-inset: calc(var(--gutter) + max(0px, (100vw - var(--rail-width) - var(--page-limit)) / 2));
+      overflow: visible;
+    }
+    .page {
+      padding-top: 1.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .app { --gutter: 2rem; }
+  }
+
+  @media (width >= 96.25rem) {
+    .app:not(.is-rail-slim) { --rail-width: 14.5rem; }
+  }
+
+  @media (height < 53.125rem) and (width >= 61.25rem) {
+    .page:has(> .page-frame) { padding-top: 1.25rem; }
+  }
+
+  @media (height < 28rem) {
+    .app:not(:has(.page-frame)) {
+      height: auto;
+      min-height: 100dvh;
+    }
+  }
+}

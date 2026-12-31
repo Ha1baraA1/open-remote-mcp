@@ -1,0 +1,109 @@
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* Catppuccin Latte. Small text uses darker variants on the light surfaces. */
+    --chrome: #e6e9ef;
+    --background: #eff1f5;
+    --card: var(--background);
+    --surface-overlay: var(--background);
+    --surface-control: var(--background);
+    --surface-input: var(--background);
+    --muted: var(--chrome);
+    --foreground: #4c4f69;
+    --muted-foreground: #5c5f77;
+    --divider: #ccd0da;
+    --border: #bcc0cc;
+    --control-edge: #8c8fa1;
+    --input-border: #acb0be;
+    --scrollbar: var(--input-border);
+    --backdrop: rgb(45 41 65 / 36%);
+
+    /* Actions, selection and keyboard focus are independent of status tones. */
+    --primary: #8839ef;
+    --primary-foreground: var(--background);
+    --link-ink: #195bdb;
+    --overlay-2: #7c7f93;
+    --surface-hover: color-mix(in srgb, var(--overlay-2) 14%, transparent);
+    --surface-selected: color-mix(in srgb, var(--overlay-2) 25%, transparent);
+    --selection-ink: #6c26c5;
+    --focus-ring: var(--primary);
+    --secondary: var(--surface-selected);
+    --secondary-foreground: var(--selection-ink);
+    --accent: var(--surface-selected);
+    --accent-foreground: var(--selection-ink);
+    --danger: #ad1035;
+    --success: #246921;
+    --warning: #824909;
+    --info: #174dbf;
+
+    --shadow-card: none;
+    --shadow-selected-control: 0 0 0 1px var(--divider);
+    --shadow-popover: 0 .375rem 1.5rem rgb(76 79 105 / 16%);
+    --shadow-modal: 0 1.125rem 3.5rem rgb(76 79 105 / 25%);
+
+    --font-mono: ui-monospace, "Cascadia Mono", monospace;
+    --section-gap: 1rem;
+    --block-gap: var(--section-gap);
+    --field-gap: .625rem;
+    --panel-padding: 1.25rem;
+    --panel-radius: .75rem;
+    --control-radius: .4375rem;
+    --control-height: 2.25rem;
+    --compact-height: 1.875rem;
+    --menu-radius: .625rem;
+    --menu-item-radius: .375rem;
+    --menu-padding: .3125rem;
+    --menu-row-height: 2.125rem;
+    --z-sticky-col: 1;
+    --z-sticky: 2;
+    --z-sticky-corner: 3;
+    --z-dock: 20;
+    --z-popover: 30;
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+
+  @media (width < 50rem) {
+    :root {
+      --section-gap: .75rem;
+      --field-gap: .5rem;
+      --panel-padding: 1rem;
+      --control-height: 2.5rem;
+      --compact-height: 2.125rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    :root { --menu-row-height: 2.75rem; }
+  }
+
+  /* Catppuccin Mocha */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --chrome: #181825;
+    --background: #1e1e2e;
+    --surface-control: #313244;
+    --surface-input: var(--chrome);
+    --foreground: #cdd6f4;
+    --muted-foreground: #bac2de;
+    --divider: #313244;
+    --border: #45475a;
+    --control-edge: #6c7086;
+    --input-border: #585b70;
+    --backdrop: rgb(17 17 27 / 52%);
+
+    --primary: #cba6f7;
+    --link-ink: #89b4fa;
+    --overlay-2: #9399b2;
+    --selection-ink: var(--primary);
+    --focus-ring: #b4befe;
+    --danger: #f38ba8;
+    --success: #a6e3a1;
+    --warning: #f9e2af;
+    --info: var(--link-ink);
+
+    --shadow-selected-control: none;
+    --shadow-popover: 0 .375rem 1.5rem rgb(17 17 27 / 56%);
+    --shadow-modal: 0 1.125rem 3.5rem rgb(17 17 27 / 63%);
+  }
+}

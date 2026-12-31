@@ -1,0 +1,87 @@
+name: macOS Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_intel:
+        description: 'Also run on macos-15-intel (x86_64)'
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'cmd/agent/**'
+      - 'internal/**'
+      - 'deploy/installer/darwin/**'
+      - 'deploy/installer/*.go'
+      - 'scripts/ci/verify-macos-cloud.sh'
+      - '.github/workflows/macos-agent.yml'
+      - 'go.mod'
+      - 'go.sum'
+  pull_request:
+    paths:
+      - 'cmd/agent/**'
+      - 'internal/**'
+      - 'deploy/installer/darwin/**'
+      - 'deploy/installer/*.go'
+      - 'scripts/ci/verify-macos-cloud.sh'
+      - '.github/workflows/macos-agent.yml'
+      - 'go.mod'
+      - 'go.sum'
+
+permissions:
+  contents: read
+
+jobs:
+  macos-arm64:
+    name: macOS Agent (arm64 / macos-15)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install runtime test tools
+        run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          missing=()
+          command -v tmux >/dev/null 2>&1 || missing+=(tmux)
+          command -v rg >/dev/null 2>&1 || missing+=(ripgrep)
+          command -v jq >/dev/null 2>&1 || missing+=(jq)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            brew install "${missing[@]}"
+          fi
+      - name: Run native macOS XNU/APFS/launchd verification suite
+        run: |
+          zsh scripts/ci/verify-macos-cloud.sh --auto-launchd
+
+  macos-intel:
+    name: macOS Agent (amd64 / macos-15-intel)
+    runs-on: macos-15-intel
+    if: >-
+      github.event.repository.private == false ||
+      github.event.inputs.include_intel == 'true' ||
+      github.event.inputs.include_intel == true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install runtime test tools
+        run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          missing=()
+          command -v tmux >/dev/null 2>&1 || missing+=(tmux)
+          command -v rg >/dev/null 2>&1 || missing+=(ripgrep)
+          command -v jq >/dev/null 2>&1 || missing+=(jq)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            brew install "${missing[@]}"
+          fi
+      - name: Run native macOS XNU/APFS/launchd verification suite
+        run: |
+          zsh scripts/ci/verify-macos-cloud.sh --auto-launchd

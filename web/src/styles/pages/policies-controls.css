@@ -1,0 +1,62 @@
+@layer pages {
+  .policy-effective-value {
+    display: inline-flex;
+    gap: .375rem;
+    align-items: center;
+    color: var(--foreground);
+    font-size: .8125rem;
+  }
+  .policy-editor-saved {
+    display: grid;
+    gap: .25rem;
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+  }
+  .policy-editor-saved strong { color: var(--foreground); }
+  .policy-editor .field { min-width: 0; }
+  .policy-editor .field select { width: 100%; }
+  .policy-editor .field-label-row { overflow-wrap: anywhere; }
+  .policy-dot {
+    width: .4375rem;
+    height: .4375rem;
+    border-radius: 50%;
+    flex: none;
+    background: var(--muted-foreground);
+  }
+  .policy-dot[data-mode="allow"] { background: var(--success); }
+  .policy-dot[data-mode="auto"] { background: var(--primary); }
+  .policy-dot[data-mode="ask"] { background: var(--warning); }
+  .policy-dot[data-mode="deny"] { background: var(--danger); }
+
+  .policy-disclosure details > :not(summary) { margin-top: .625rem; }
+  .policy-approval-summary, .policy-capability-summary {
+    display: block;
+    flex-basis: 100%;
+    font-size: .75rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .policy-editor, .policy-disclosure { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--block-gap); overflow-wrap: anywhere; }
+  .policy-editor p, .policy-disclosure p { margin: 0; }
+  .policy-disclosure { min-width: 0; overflow-wrap: anywhere; }
+  .policy-disclosure dl { display: grid; gap: .5rem; margin: 0; font-size: .8125rem; }
+  .policy-disclosure dl > div { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+  .policy-disclosure dt { flex-basis: 8rem; font-weight: 600; }
+  .policy-disclosure dd { flex: 1 1 13rem; color: var(--muted-foreground); margin: 0; }
+  .policy-deadlines {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    align-items: start;
+    gap: .75rem;
+  }
+  .policy-confirm {
+    display: flex;
+    align-items: start;
+    gap: .625rem;
+    font-size: .875rem;
+    font-weight: 500;
+  }
+  .policy-expiry-allow { color: var(--danger); font-size: .75rem; }
+  .policy-confirm input { flex: none; margin-block-start: .125rem; }
+}

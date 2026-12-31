@@ -1,0 +1,17 @@
+{
+  "type": "tool.result",
+  "id": "call-1",
+  "payload": {
+    "result": {
+      "value": {
+        "content": "hello"
+      },
+      "meta": {
+        "truncated": true
+      }
+    },
+    "stats": {
+      "exec_ms": 5
+    }
+  }
+}

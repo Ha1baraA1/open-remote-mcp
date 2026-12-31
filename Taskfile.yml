@@ -1,0 +1,389 @@
+version: '3'
+
+vars:
+  CI_IMAGE: '{{.CI_IMAGE | default "ghcr.io/ha1baraa1/open-remote-mcp:ci"}}'
+  POSTGRES_IMAGE: '{{.POSTGRES_IMAGE | default "postgres:18-alpine"}}'
+  GO_PROXY: '{{.GOPROXY | default "https://proxy.golang.org,direct"}}'
+  NPM_REGISTRY: '{{.NPM_CONFIG_REGISTRY | default "https://registry.npmjs.org/"}}'
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  web:
+    desc: Run frontend tests and build in a clean environment
+    cmds:
+      - |
+        set -euo pipefail
+        env_args=(
+          "HOME=$HOME"
+          "USER=${USER:-$(id -un)}"
+          "PATH=$PATH"
+          "LANG=C.UTF-8"
+          "LC_ALL=C.UTF-8"
+          "NPM_CONFIG_REGISTRY={{.NPM_REGISTRY}}"
+        )
+        [ -n "${ASDF_DATA_DIR:-}" ] && env_args+=("ASDF_DATA_DIR=$ASDF_DATA_DIR")
+        [ -n "${ASDF_DIR:-}" ] && env_args+=("ASDF_DIR=$ASDF_DIR")
+        cd web
+        setsid -f -w env -i "${env_args[@]}" npm test
+        setsid -f -w env -i "${env_args[@]}" npm run build
+
+  test:
+    desc: Run Go tests on a clean host env without /dev/tty (pass args after --)
+    cmds:
+      - |
+        set -euo pipefail
+        go_cache="$(go env GOCACHE)"
+        go_mod_cache="$(go env GOMODCACHE)"
+        go_path="$(go env GOPATH)"
+        env_args=(
+          "HOME=$HOME"
+          "USER=${USER:-$(id -un)}"
+          "PATH=$PATH"
+          "LANG=C.UTF-8"
+          "LC_ALL=C.UTF-8"
+          "GOTOOLCHAIN=local"
+          "GOCACHE=$go_cache"
+          "GOMODCACHE=$go_mod_cache"
+          "GOPATH=$go_path"
+        )
+        [ -n "${GOPROXY:-}" ] && env_args+=("GOPROXY=$GOPROXY")
+        [ -n "${ASDF_DATA_DIR:-}" ] && env_args+=("ASDF_DATA_DIR=$ASDF_DATA_DIR")
+        [ -n "${ASDF_DIR:-}" ] && env_args+=("ASDF_DIR=$ASDF_DIR")
+        set -- {{.CLI_ARGS}}
+        if [ "$#" -eq 0 ]; then
+          set -- -count=1 ./...
+        fi
+        setsid -f -w env -i "${env_args[@]}" go test "$@"
+
+  vet:
+    desc: Run Go vet and cross-platform compile checks in a clean host env
+    cmds:
+      - |
+        set -euo pipefail
+        go_cache="$(go env GOCACHE)"
+        go_mod_cache="$(go env GOMODCACHE)"
+        go_path="$(go env GOPATH)"
+        env_args=(
+          "HOME=$HOME"
+          "USER=${USER:-$(id -un)}"
+          "PATH=$PATH"
+          "LANG=C.UTF-8"
+          "LC_ALL=C.UTF-8"
+          "GOTOOLCHAIN=local"
+          "GOCACHE=$go_cache"
+          "GOMODCACHE=$go_mod_cache"
+          "GOPATH=$go_path"
+        )
+        [ -n "${GOPROXY:-}" ] && env_args+=("GOPROXY=$GOPROXY")
+        [ -n "${ASDF_DATA_DIR:-}" ] && env_args+=("ASDF_DATA_DIR=$ASDF_DATA_DIR")
+        [ -n "${ASDF_DIR:-}" ] && env_args+=("ASDF_DIR=$ASDF_DIR")
+        setsid -f -w env -i "${env_args[@]}" bash -euo pipefail -c '
+          go vet ./...
+          export CGO_ENABLED=0 GOFLAGS=-buildvcs=false
+          GOOS=windows GOARCH=amd64 go vet ./...
+          GOOS=windows GOARCH=amd64 go test -exec=true -run="^$" ./...
+          GOOS=android GOARCH=arm64 go vet ./cmd/agent ./internal/...
+          GOOS=android GOARCH=arm64 go test -exec=true -run="^$" ./cmd/agent ./internal/...
+          for arch in arm64 amd64; do
+            GOOS=darwin GOARCH="$arch" go vet ./cmd/agent ./internal/...
+            GOOS=darwin GOARCH="$arch" go test -exec=true -run="^$" ./cmd/agent ./internal/...
+            if GOOS=darwin GOARCH="$arch" go list -deps ./cmd/agent | grep -nE "^(encoding/gob$|go\.opentelemetry\.io/|google\.golang\.org/protobuf(/|$))"; then
+              echo "Forbidden dependency in darwin/$arch cmd/agent" >&2
+              exit 1
+            fi
+          done
+          GOOS=linux GOARCH=arm64 go build -mod=readonly -o /dev/null ./cmd/agent
+        '
+
+  chart:
+    desc: Run Helm chart validation tests
+    cmds:
+      - |
+        set -euo pipefail
+        go_cache="$(go env GOCACHE)"
+        go_mod_cache="$(go env GOMODCACHE)"
+        go_path="$(go env GOPATH)"
+        env_args=(
+          "HOME=$HOME"
+          "USER=${USER:-$(id -un)}"
+          "PATH=$PATH"
+          "LANG=C.UTF-8"
+          "LC_ALL=C.UTF-8"
+          "GOTOOLCHAIN=local"
+          "GOCACHE=$go_cache"
+          "GOMODCACHE=$go_mod_cache"
+          "GOPATH=$go_path"
+        )
+        [ -n "${GOPROXY:-}" ] && env_args+=("GOPROXY=$GOPROXY")
+        [ -n "${ASDF_DATA_DIR:-}" ] && env_args+=("ASDF_DATA_DIR=$ASDF_DATA_DIR")
+        [ -n "${ASDF_DIR:-}" ] && env_args+=("ASDF_DIR=$ASDF_DIR")
+        setsid -f -w env -i "${env_args[@]}" REMOTE_MCP_REQUIRE_HELM=1 go test -mod=readonly -count=1 ./deploy/charts ./cmd/chart-release
+
+  test:pg:
+    desc: Run Go tests on clean host env with an ephemeral PostgreSQL 18 container (zero volume leak)
+    cmds:
+      - |
+        bash -euo pipefail -s -- {{.CLI_ARGS}} <<'EOF'
+        pg="rmcp-pg-$$"
+        cleanup() {
+          docker rm -fv "$pg" >/dev/null 2>&1 || true
+        }
+        trap cleanup EXIT INT TERM
+
+        docker run -d --name "$pg" \
+          --tmpfs /var/lib/postgresql:rw,nosuid,nodev \
+          -e POSTGRES_USER=postgres \
+          -e POSTGRES_PASSWORD=rmcp-test \
+          -e POSTGRES_DB=postgres \
+          -p 127.0.0.1:0:5432 \
+          "{{.POSTGRES_IMAGE}}" >/dev/null
+
+        ready=0
+        for _ in $(seq 1 60); do
+          if docker exec "$pg" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+            ready=1
+            break
+          fi
+          sleep 0.5
+        done
+        if [ "$ready" -ne 1 ]; then
+          docker logs "$pg" >&2 || true
+          echo "PostgreSQL container failed to become ready" >&2
+          exit 1
+        fi
+
+        port="$(docker port "$pg" 5432/tcp | head -n1 | awk -F: '{print $NF}')"
+        dsn="postgres://postgres:rmcp-test@127.0.0.1:${port}/postgres?sslmode=disable"
+
+        go_cache="$(go env GOCACHE)"
+        go_mod_cache="$(go env GOMODCACHE)"
+        go_path="$(go env GOPATH)"
+        env_args=(
+          "HOME=$HOME"
+          "USER=${USER:-$(id -un)}"
+          "PATH=$PATH"
+          "LANG=C.UTF-8"
+          "LC_ALL=C.UTF-8"
+          "GOTOOLCHAIN=local"
+          "GOCACHE=$go_cache"
+          "GOMODCACHE=$go_mod_cache"
+          "GOPATH=$go_path"
+          "TEST_JOB_POSTGRES_DSN=$dsn"
+        )
+        [ -n "${GOPROXY:-}" ] && env_args+=("GOPROXY=$GOPROXY")
+        [ -n "${ASDF_DATA_DIR:-}" ] && env_args+=("ASDF_DATA_DIR=$ASDF_DATA_DIR")
+        [ -n "${ASDF_DIR:-}" ] && env_args+=("ASDF_DIR=$ASDF_DIR")
+        if [ "$#" -eq 0 ]; then
+          set -- -race -count=1 -timeout=15m ./...
+        fi
+        setsid -f -w env -i "${env_args[@]}" go test "$@"
+        EOF
+
+  test:docker:
+    desc: Run Go tests inside CI_IMAGE with an ephemeral PostgreSQL 18 container (pass args after --)
+    cmds:
+      - |
+        bash -euo pipefail -s -- {{.CLI_ARGS}} <<'EOF'
+        if [ ! -f web/dist/index.html ]; then
+          echo "web/dist/index.html is missing; run 'task web' first." >&2
+          exit 1
+        fi
+
+        go_cache="$(go env GOCACHE 2>/dev/null || printf '%s' "${GOCACHE:-$HOME/.cache/go-build}")"
+        go_mod_cache="$(go env GOMODCACHE 2>/dev/null || printf '%s' "${GOMODCACHE:-$HOME/go/pkg/mod}")"
+        mkdir -p "$go_cache" "$go_mod_cache"
+
+        pg="rmcp-pg-$$"
+        ci="rmcp-ci-$$"
+        cleanup() {
+          docker rm -fv "$ci" "$pg" >/dev/null 2>&1 || true
+        }
+        trap cleanup EXIT INT TERM
+
+        docker run -d --name "$pg" \
+          --tmpfs /var/lib/postgresql:rw,nosuid,nodev \
+          -e POSTGRES_USER=postgres \
+          -e POSTGRES_PASSWORD=rmcp-test \
+          -e POSTGRES_DB=postgres \
+          "{{.POSTGRES_IMAGE}}" >/dev/null
+
+        ready=0
+        for _ in $(seq 1 60); do
+          if docker exec "$pg" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+            ready=1
+            break
+          fi
+          sleep 0.5
+        done
+        if [ "$ready" -ne 1 ]; then
+          docker logs "$pg" >&2 || true
+          echo "PostgreSQL container failed to become ready" >&2
+          exit 1
+        fi
+
+        if [ "$#" -eq 0 ]; then
+          set -- -race -count=1 -timeout=15m ./...
+        fi
+
+        docker run --rm --name "$ci" \
+          --network "container:$pg" \
+          -v "$PWD:/workspace:rw" \
+          -v "$go_cache:/tmp/go-build:rw" \
+          -v "$go_mod_cache:/tmp/go-mod:rw" \
+          -w /workspace \
+          -e HOST_UID="$(id -u)" \
+          -e HOST_GID="$(id -g)" \
+          -e GO_PROXY="{{.GO_PROXY}}" \
+          "{{.CI_IMAGE}}" \
+          bash -euo pipefail -c '
+            ci_group="$(getent group "$HOST_GID" | cut -d: -f1 || true)"
+            if [ -z "$ci_group" ]; then
+              ci_group=rmcp-test
+              groupadd -g "$HOST_GID" "$ci_group"
+            fi
+            ci_user="$(getent passwd "$HOST_UID" | cut -d: -f1 || true)"
+            if [ -z "$ci_user" ]; then
+              ci_user=rmcp-test
+              ci_home=/home/rmcp-test
+              mkdir -p "$ci_home"
+              useradd --no-create-home -u "$HOST_UID" -g "$HOST_GID" -d "$ci_home" -s /bin/bash "$ci_user"
+              chown "$HOST_UID:$HOST_GID" "$ci_home"
+              chmod 0700 "$ci_home"
+            else
+              ci_home="$(getent passwd "$ci_user" | cut -d: -f6)"
+              mkdir -p "$ci_home"
+              chown "$HOST_UID:$HOST_GID" "$ci_home"
+            fi
+            runuser -u "$ci_user" -- env -i \
+              HOME="$ci_home" \
+              USER="$ci_user" \
+              PATH="/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+              LANG=C.UTF-8 \
+              LC_ALL=C.UTF-8 \
+              CGO_ENABLED=1 \
+              GOTOOLCHAIN=local \
+              GOPROXY="$GO_PROXY" \
+              GOCACHE=/tmp/go-build \
+              GOMODCACHE=/tmp/go-mod \
+              XDG_STATE_HOME="$ci_home/state" \
+              GIT_CONFIG_COUNT=1 \
+              GIT_CONFIG_KEY_0=safe.directory \
+              GIT_CONFIG_VALUE_0=/workspace \
+              TEST_JOB_POSTGRES_DSN="postgres://postgres:rmcp-test@127.0.0.1:5432/postgres?sslmode=disable" \
+              go test "$@"
+          ' -- "$@"
+        EOF
+
+  ci:
+    desc: Run full CI parity checks inside CI_IMAGE with ephemeral PostgreSQL 18 (zero volume leak)
+    cmds:
+      - |
+        bash -euo pipefail <<'EOF'
+        go_cache="$(go env GOCACHE 2>/dev/null || printf '%s' "${GOCACHE:-$HOME/.cache/go-build}")"
+        go_mod_cache="$(go env GOMODCACHE 2>/dev/null || printf '%s' "${GOMODCACHE:-$HOME/go/pkg/mod}")"
+        npm_cache="${HOME}/.npm"
+        mkdir -p "$go_cache" "$go_mod_cache" "$npm_cache"
+
+        pg="rmcp-pg-$$"
+        ci="rmcp-ci-$$"
+        cleanup() {
+          docker rm -fv "$ci" "$pg" >/dev/null 2>&1 || true
+        }
+        trap cleanup EXIT INT TERM
+
+        docker run -d --name "$pg" \
+          --tmpfs /var/lib/postgresql:rw,nosuid,nodev \
+          -e POSTGRES_USER=postgres \
+          -e POSTGRES_PASSWORD=rmcp-test \
+          -e POSTGRES_DB=postgres \
+          "{{.POSTGRES_IMAGE}}" >/dev/null
+
+        ready=0
+        for _ in $(seq 1 60); do
+          if docker exec "$pg" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+            ready=1
+            break
+          fi
+          sleep 0.5
+        done
+        if [ "$ready" -ne 1 ]; then
+          docker logs "$pg" >&2 || true
+          echo "PostgreSQL container failed to become ready" >&2
+          exit 1
+        fi
+
+        docker run --rm --name "$ci" \
+          --network "container:$pg" \
+          -v "$PWD:/workspace:rw" \
+          -v "$go_cache:/tmp/go-build:rw" \
+          -v "$go_mod_cache:/tmp/go-mod:rw" \
+          -v "$npm_cache:/tmp/npm-cache:rw" \
+          -w /workspace \
+          -e HOST_UID="$(id -u)" \
+          -e HOST_GID="$(id -g)" \
+          -e GO_PROXY="{{.GO_PROXY}}" \
+          -e NPM_REGISTRY="{{.NPM_REGISTRY}}" \
+          "{{.CI_IMAGE}}" \
+          bash -euo pipefail -c '
+            ci_group="$(getent group "$HOST_GID" | cut -d: -f1 || true)"
+            if [ -z "$ci_group" ]; then
+              ci_group=rmcp-test
+              groupadd -g "$HOST_GID" "$ci_group"
+            fi
+            ci_user="$(getent passwd "$HOST_UID" | cut -d: -f1 || true)"
+            if [ -z "$ci_user" ]; then
+              ci_user=rmcp-test
+              ci_home=/home/rmcp-test
+              mkdir -p "$ci_home"
+              useradd --no-create-home -u "$HOST_UID" -g "$HOST_GID" -d "$ci_home" -s /bin/bash "$ci_user"
+              chown "$HOST_UID:$HOST_GID" "$ci_home"
+              chmod 0700 "$ci_home"
+            else
+              ci_home="$(getent passwd "$ci_user" | cut -d: -f6)"
+              mkdir -p "$ci_home"
+              chown "$HOST_UID:$HOST_GID" "$ci_home"
+            fi
+            runuser -u "$ci_user" -- env -i \
+              HOME="$ci_home" \
+              USER="$ci_user" \
+              PATH="/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+              LANG=C.UTF-8 \
+              LC_ALL=C.UTF-8 \
+              CGO_ENABLED=1 \
+              GOTOOLCHAIN=local \
+              GOPROXY="$GO_PROXY" \
+              GOCACHE=/tmp/go-build \
+              GOMODCACHE=/tmp/go-mod \
+              NPM_CONFIG_REGISTRY="$NPM_REGISTRY" \
+              npm_config_cache=/tmp/npm-cache \
+              XDG_STATE_HOME="$ci_home/state" \
+              GIT_CONFIG_COUNT=1 \
+              GIT_CONFIG_KEY_0=safe.directory \
+              GIT_CONFIG_VALUE_0=/workspace \
+              TEST_JOB_POSTGRES_DSN="postgres://postgres:rmcp-test@127.0.0.1:5432/postgres?sslmode=disable" \
+              bash -euo pipefail -c '\''
+                (cd /workspace/web && ([ -d node_modules ] || npm ci --no-audit --no-fund) && npm test && npm run build)
+                go vet ./...
+                CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=windows GOARCH=amd64 go vet ./...
+                CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=windows GOARCH=amd64 go test -exec=true -run="^$" ./...
+                CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=android GOARCH=arm64 go vet ./cmd/agent ./internal/...
+                CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=android GOARCH=arm64 go test -exec=true -run="^$" ./cmd/agent ./internal/...
+                for arch in arm64 amd64; do
+                  CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=darwin GOARCH="$arch" go vet ./cmd/agent ./internal/...
+                  CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=darwin GOARCH="$arch" go test -exec=true -run="^$" ./cmd/agent ./internal/...
+                  if CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=darwin GOARCH="$arch" go list -deps ./cmd/agent | grep -nE "^(encoding/gob$|go\.opentelemetry\.io/|google\.golang\.org/protobuf(/|$))"; then
+                    echo "Forbidden dependency in darwin/$arch cmd/agent" >&2
+                    exit 1
+                  fi
+                done
+                CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOOS=linux GOARCH=arm64 go build -mod=readonly -o /dev/null ./cmd/agent
+                go test -race -count=1 -timeout=15m ./...
+                REMOTE_MCP_REQUIRE_HELM=1 go test -mod=readonly -count=1 ./deploy/charts ./cmd/chart-release
+              '\''
+          '
+        EOF

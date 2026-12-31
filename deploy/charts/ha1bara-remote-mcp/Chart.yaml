@@ -1,0 +1,7 @@
+apiVersion: v2
+name: ha1bara-remote-mcp
+description: Single-active Remote MCP Hub with an external PostgreSQL database
+type: application
+version: 0.1.0
+appVersion: unreleased
+kubeVersion: ">=1.30.0-0"

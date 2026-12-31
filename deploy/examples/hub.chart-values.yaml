@@ -1,0 +1,50 @@
+# Copy this file and set image.tag or image.digest to a published Hub image.
+# A released chart package already pins its image; preserve that selection.
+# image:
+#   tag: hub-YYYYMMDDhhmmss-COMMIT
+existingSecret: remote-mcp-secrets
+
+hub:
+  config:
+    public_url: https://mcp.example.com
+    console_origin: https://mcp-console.example.com
+    agent_ws_url: wss://agent.example.com/agent/connect
+    allowed_origins:
+      - https://gemini.google.com
+    oauth:
+      allowed_redirect_hosts:
+        - oauth-redirect.googleusercontent.com
+    console_auth:
+      mode: builtin
+
+routes:
+  public:
+    enabled: true
+    parentRefs:
+      - name: replace-with-public-gateway
+        namespace: gateway-system
+        sectionName: https
+  console:
+    enabled: true
+    parentRefs:
+      # Use an internal Gateway and its private HTTPS listener.
+      - name: replace-with-internal-gateway
+        namespace: gateway-system
+        sectionName: https
+
+networkPolicy:
+  ingress:
+    # Replace with the actual private Agent source CIDRs or Gateway peers.
+    agent:
+      - ipBlock:
+          cidr: 192.0.2.0/24
+    # Label both the namespace and Pods of authorized monitoring clients.
+    admin:
+      - namespaceSelector:
+          matchLabels:
+            remote-mcp-access: admin
+        podSelector:
+          matchLabels:
+            remote-mcp-access: admin
+  # Public and Console Gateway peers inherit the chart defaults.
+  # Omit egress to leave outbound traffic to cluster policy.

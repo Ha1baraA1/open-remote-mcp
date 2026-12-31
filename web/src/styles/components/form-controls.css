@@ -1,0 +1,187 @@
+@layer components {
+  .setting-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--field-gap) var(--block-gap);
+  }
+  .setting-form .field-label-row { flex-basis: 100%; font-weight: 500; }
+  .setting-form input { flex: 1 1 10.5rem; }
+  .field-label-row {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+  }
+  .optional-mark, .field-footnote {
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+    font-weight: 400;
+  }
+  .optional-mark { white-space: nowrap; }
+  .field-footnote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+  }
+  .field-count {
+    flex: none;
+    margin-inline-start: auto;
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .field-count.over-limit { color: var(--danger); font-weight: 600; }
+
+  /* Native checkbox behavior with an 18px glyph inside a 24px target. */
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    padding: 0;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  input[type="checkbox"]::before,
+  input[type="checkbox"]::after {
+    content: "";
+    grid-area: 1 / 1;
+    pointer-events: none;
+  }
+  input[type="checkbox"]::before {
+    box-sizing: border-box;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--control-edge);
+    border-radius: .3125rem;
+    background: var(--card);
+  }
+  input[type="checkbox"]:not(:disabled):hover::before {
+    border-color: var(--selection-ink);
+    background: var(--surface-hover);
+  }
+  input[type="checkbox"]:is(:checked, :indeterminate)::before {
+    border-color: var(--selection-ink);
+    background: var(--surface-selected);
+  }
+  input[type="checkbox"]::after {
+    visibility: hidden;
+    box-sizing: border-box;
+    inline-size: .375rem;
+    block-size: .625rem;
+    border: solid var(--selection-ink);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  input[type="checkbox"]:is(:checked, :indeterminate)::after { visibility: visible; }
+  input[type="checkbox"]:indeterminate::after {
+    inline-size: .55rem;
+    block-size: 0;
+    border-width: 0 0 2px;
+    transform: none;
+  }
+  input[type="checkbox"]:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+  input[type="checkbox"]:focus-visible {
+    border-radius: .375rem;
+    outline-offset: -1px;
+  }
+
+  :where(label:has(> input[type="checkbox"])) {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: var(--control-height);
+    cursor: pointer;
+  }
+  label:has(> input[type="checkbox"]:disabled) { cursor: default; }
+
+  select:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  /* Native form/keyboard semantics remain. Unsupported browsers use the
+     platform picker; there is no simulated ARIA listbox to keep in sync. */
+  @supports (appearance: base-select) and selector(select::picker(select)) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple]):not([size]) {
+      display: inline-flex;
+      align-items: center;
+      gap: .375rem;
+      text-overflow: ellipsis;
+    }
+    select::picker-icon {
+      flex: none;
+      color: var(--muted-foreground);
+    }
+    select::picker(select) {
+      box-sizing: border-box;
+      max-block-size: min(19rem, 72dvh);
+      max-inline-size: min(32rem, calc(100vw - 1rem));
+      margin-block: .25rem;
+      padding: var(--menu-padding);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--menu-radius);
+      background: var(--surface-overlay);
+      color: var(--foreground);
+      box-shadow: var(--shadow-popover);
+      font-family: inherit;
+    }
+    select option {
+      display: flex;
+      box-sizing: border-box;
+      align-items: center;
+      gap: .5rem;
+      min-block-size: var(--menu-row-height);
+      padding: .375rem .625rem;
+      border-radius: var(--menu-item-radius);
+      font-size: .8125rem;
+      font-weight: 500;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    select option::checkmark {
+      content: "✓";
+      order: 1;
+      min-inline-size: .875rem;
+      margin-inline-start: auto;
+      color: var(--selection-ink);
+      visibility: hidden;
+    }
+    select option:checked:not(:disabled) {
+      background: var(--surface-selected);
+      color: var(--secondary-foreground);
+      font-weight: 600;
+    }
+    select option:checked:not(:disabled)::checkmark { visibility: visible; }
+    select option:not(:disabled):not(:checked):hover { background: var(--surface-hover); }
+    select option:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+    select :is(option, optgroup):disabled { color: var(--muted-foreground); opacity: .7; }
+    select optgroup { padding-inline: .125rem; color: var(--muted-foreground); }
+    select optgroup + optgroup { margin-block-start: .25rem; border-block-start: 1px solid var(--divider); }
+    @media (pointer: coarse) {
+      select option { font-size: .875rem; }
+    }
+  }
+
+  @media (forced-colors: active) {
+    input[type="checkbox"] { appearance: auto; }
+    input[type="checkbox"]::before, input[type="checkbox"]::after { display: none; }
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size])::picker(select) { appearance: auto; }
+  }
+}

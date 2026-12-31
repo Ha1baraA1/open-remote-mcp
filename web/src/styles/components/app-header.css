@@ -1,0 +1,282 @@
+@layer components {
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .625rem;
+    height: var(--top-height);
+    min-width: 0;
+    padding-inline: var(--gutter);
+    border-bottom: 1px solid var(--border);
+    background: var(--chrome);
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .crumb-return {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 2rem;
+    min-width: 0;
+    padding: 0 .5rem;
+    border: 0;
+    border-radius: .4375rem;
+    background: transparent;
+    color: var(--foreground);
+    font-size: .8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .crumb-return span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .crumb-return-compact {
+    display: none;
+  }
+  .crumb-return:hover {
+    background: var(--surface-hover);
+    color: var(--link-ink);
+  }
+  .crumb-return .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .crumb-trail {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    min-width: 0;
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+    white-space: nowrap;
+  }
+  .crumb-return + .crumb-trail {
+    padding-inline-start: .625rem;
+    border-inline-start: 1px solid var(--border);
+  }
+  .crumb-group, .crumb-sep {
+    flex: none;
+  }
+  .crumb-sep {
+    opacity: .65;
+  }
+  .crumb-parent {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .crumb-link, .crumb-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .3125rem;
+    height: 2rem;
+    min-width: 1.5rem;
+    padding: 0 .4375rem;
+    border: 0;
+    border-radius: .375rem;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: .8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .crumb-link:hover, .crumb-switch:hover, .crumb-switch[aria-expanded="true"] {
+    background: var(--surface-hover);
+    color: var(--foreground);
+  }
+  .crumb-switch[aria-current="page"], .crumb-current {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .crumb-parent .crumb-link {
+    padding-inline-end: .25rem;
+  }
+  .crumb-parent .crumb-switch {
+    width: 1.625rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .crumb-switch .icon {
+    width: .875rem;
+    height: .875rem;
+    color: var(--muted-foreground);
+  }
+  .crumb-device {
+    max-width: clamp(6.5rem, 18vw, 18rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+  }
+  .crumb-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .crumb-section { display: none; }
+
+  .brand, .account {
+    display: flex;
+    align-items: center;
+    gap: .5625rem;
+  }
+  .brand {
+    min-width: 0;
+    border-radius: .5rem;
+    color: var(--foreground);
+    font-size: .9375rem;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand-mark, .account-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+  .brand-mark {
+    width: 1.875rem;
+    height: 1.875rem;
+    color: var(--foreground);
+  }
+  .brand-mark .icon {
+    width: 100%;
+    height: 100%;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    flex: none;
+    min-width: 0;
+  }
+  .header-tool-btn {
+    min-height: 2rem;
+    padding: .25rem .5rem;
+    font-size: .8125rem;
+    color: var(--muted-foreground);
+  }
+  #account-control {
+    max-width: min(22rem, 30vw);
+    min-width: 0;
+  }
+  .account {
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2rem;
+    font-size: .8125rem;
+    font-weight: 500;
+  }
+  .account-icon {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .account-icon .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .account-caret { width: .875rem; height: .875rem; color: var(--muted-foreground); }
+
+  .account-popover {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    width: min(18rem, calc(100vw - 1.5rem));
+    padding: .875rem 1rem;
+    overflow-wrap: anywhere;
+  }
+  .account-popover-head {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+  .account-popover-head > div { min-width: 0; }
+  .account-popover-actions {
+    border-top: 1px solid var(--divider);
+    padding-top: .4375rem;
+    margin: 0 -.35rem -.3rem;
+  }
+
+  @media (width <= 26rem) {
+    .crumb-return span:only-of-type {
+      white-space: normal;
+      line-height: 1.45;
+      max-height: 2.9em;
+      text-align: start;
+    }
+    .crumb-return-full { display: none; }
+    .crumb-return-compact {
+      display: inline;
+      white-space: normal;
+      line-height: 1.45;
+    }
+    .account-caret,
+    .crumb-device ~ .crumb-sep,
+    .crumb-device ~ .crumb-current {
+      display: none;
+    }
+  }
+
+  @media (width <= 22rem) {
+    .app-header:has(.crumb-return) { padding-inline: .5rem; }
+    .app-header:has(.crumb-return) .header-controls { gap: .125rem; }
+    .crumb-return { gap: .1875rem; padding-inline: 0; }
+  }
+
+  @media (width < 61.25rem) {
+    .app-header {
+      gap: .375rem;
+    }
+    .crumb-return + .crumb-trail {
+      display: none;
+    }
+    .crumb-group, .crumb-group + .crumb-sep, .crumb-switch .crumb-current { display: none; }
+    .crumb-section {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crumb-switch[aria-current="page"] {
+      padding-inline-start: 0;
+      height: 2.5rem;
+      font-size: .875rem;
+    }
+    .header-tool-btn {
+      min-height: 2rem;
+      padding: .25rem .4375rem;
+    }
+    .header-tool-label, .account-name, .account-caret {
+      display: none;
+    }
+    .account {
+      padding: .125rem;
+    }
+    #account-control {
+      max-width: none;
+    }
+  }
+
+  @media (width >= 61.25rem) {
+    .app-header {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+}

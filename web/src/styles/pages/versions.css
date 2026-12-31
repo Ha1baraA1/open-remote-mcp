@@ -1,0 +1,168 @@
+@layer pages {
+  .version-drawer { display: contents; }
+  .version-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(24rem, 39%, 27rem) 28rem;
+    gap: .5rem;
+  }
+  .version-toolbar .search-field { max-width: none; }
+  .version-filter-toggle { display: none; }
+  .version-filters {
+    display: grid;
+    grid-template-columns: .85fr 1fr 1fr;
+    gap: .5rem;
+    min-width: 0;
+  }
+  .version-filters select {
+    width: 100%;
+    padding-inline: .5rem;
+    font-size: .8125rem;
+    text-overflow: ellipsis;
+  }
+  .version-batch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: .375rem;
+    min-height: var(--control-height);
+    font-variant-numeric: tabular-nums;
+  }
+  .version-batch-bar .button { font-size: .8125rem; padding-inline: .5rem; }
+  .version-selection {
+    background: var(--surface-selected);
+    border-color: var(--selection-ink);
+    color: var(--selection-ink);
+  }
+  .version-clear .icon { display: none; }
+  .version-outside::before { content: " ·"; }
+  .version-selection-row {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .version-selection-row .button { margin-inline-start: auto; }
+  .version-form { width: 100%; justify-items: stretch; gap: .625rem; }
+  .version-device-table { table-layout: fixed; }
+  .version-check-col { width: 3rem; }
+  .version-name-col { width: 21%; }
+  .version-platform-col { width: 19%; }
+  .version-status-col { width: 9rem; }
+  .version-action-col { width: 9rem; }
+  .version-device-table :is(th, td).version-select-cell { text-align: center; padding: 0; }
+  .version-device-table .version-select-cell label { display: flex; justify-content: center; min-height: var(--control-height); }
+  .version-select-cell label span { display: none; }
+  .version-device-table tbody tr[data-selected] { background: var(--surface-selected); }
+  .version-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    min-width: 0;
+  }
+  .version-device-table .version-id-cell code { font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
+  .version-platform { color: var(--muted-foreground); }
+  .version-summary .device-version { color: var(--foreground); }
+  .version-device-table .version-update-cell { text-align: end; }
+  .version-review {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+  }
+  .version-review .data-table { table-layout: fixed; }
+  .version-review .data-table thead { position: sticky; top: calc(-1 * var(--panel-padding)); background: var(--card); }
+  .version-review .data-table :is(th, td) { white-space: normal; padding: .5rem .625rem; }
+  .version-review .data-table th:first-child { width: 35%; }
+  .version-review .data-table th:nth-child(2) { width: 27%; }
+  .version-single-body, .version-single-body .field { grid-template-columns: minmax(0, 1fr); }
+  .version-single-body select { width: 100%; text-overflow: ellipsis; }
+  .version-single-summary { display: grid; gap: .5rem; }
+  .version-single-summary dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: .375rem .75rem;
+    align-items: baseline;
+    font-size: .875rem;
+  }
+  .version-single-summary dt { color: var(--muted-foreground); }
+  .version-single-summary dd { text-align: end; }
+  .version-single-summary :is(dt, dd):last-of-type { color: var(--selection-ink); font-weight: 600; }
+  .version-single-risks { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+  .version-single-risks:empty { display: none; }
+  .version-review td .version-risk { display: block; }
+  .version-clear-target { justify-self: start; white-space: normal; }
+  .version-risk, .version-review-outside { font-weight: 600; color: var(--warning); font-size: .8125rem; }
+
+  @container work (width < 66rem) {
+    .version-toolbar { grid-template-columns: minmax(0, 1fr) minmax(21rem, 65%); }
+    .version-batch-bar { grid-column: 1 / -1; justify-content: start; }
+    .versions-page .loading-toolbar {
+      display: grid;
+      grid-auto-rows: var(--control-height);
+      gap: .5rem;
+      height: auto;
+    }
+  }
+
+  @container work (width < 61rem) {
+    .version-device-table colgroup { display: none; }
+    .version-device-table .selection-header {
+      position: static;
+      box-shadow: none;
+      background: transparent;
+    }
+    .version-device-table .selection-header th:first-child {
+      background: transparent;
+      white-space: normal;
+      padding-inline-start: .875rem;
+    }
+    .version-device-table .version-select-cell label { justify-content: start; }
+    .version-select-cell label span { display: inline; }
+    .version-device-table tbody {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    }
+    .version-device-table tbody tr {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "check id status" ". platform action" ". reported action";
+      gap: 0 .5rem;
+      align-content: start;
+      align-items: center;
+      box-shadow: var(--shadow-card);
+    }
+    .version-device-table tbody :is(th, td) { min-width: 0; padding: 0; }
+    .version-select-cell { grid-area: check; align-self: start; }
+    .version-id-cell { grid-area: id; }
+    .version-status { grid-area: status; justify-self: end; align-self: start; }
+    .version-platform { grid-area: platform; font-size: .75rem; }
+    .version-device-table tbody .version-reported { grid-area: reported; padding-top: .375rem; }
+    .version-device-table .version-update-cell { grid-area: action; align-self: end; }
+    .version-update-cell .button { min-height: var(--control-height); }
+  }
+
+  @container work (width < 36rem) {
+    .version-toolbar { grid-template-columns: minmax(0, 1fr) 6.875rem; }
+    .version-filter-toggle { display: inline-flex; }
+    .version-filters { display: none; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .version-filters[data-open] { display: grid; }
+    .version-filters select:last-child { grid-column: 1 / -1; }
+    .version-batch-bar { gap: .25rem; min-height: 2.5rem; }
+    .version-batch-bar .version-selection { padding-block: .125rem; line-height: 1.25; }
+    .version-outside { display: block; font-size: .75rem; }
+    .version-outside::before { content: none; }
+    .version-clear { margin-inline-start: auto; }
+  }
+
+  @container work (width < 21rem) {
+    .version-toolbar { grid-template-columns: minmax(0, 1fr) 5rem; }
+    .version-filter-toggle .icon { display: none; }
+    .version-clear .icon { display: inline; }
+    .version-clear span { display: none; }
+    .version-selection .icon { display: none; }
+    .version-device-table tbody tr { grid-template-areas: "check id status" ". platform action" ". reported reported"; }
+  }
+
+  @media (width < 34rem) {
+    .version-review .data-table :is(th, td) { padding: .5rem .375rem; }
+    .version-review .data-table :is(code, .hint) { font-size: .75rem; }
+    .version-review .data-table th:first-child { width: 33%; }
+  }
+}

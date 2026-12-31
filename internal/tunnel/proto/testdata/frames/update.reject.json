@@ -1,0 +1,7 @@
+{
+  "type": "update.reject",
+  "payload": {
+    "revision": 2,
+    "reason": "active_jobs"
+  }
+}

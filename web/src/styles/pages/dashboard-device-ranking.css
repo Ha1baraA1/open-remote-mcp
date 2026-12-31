@@ -1,0 +1,58 @@
+@layer pages {
+  .dashboard-device-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--field-gap);
+    margin-top: .375rem;
+  }
+  .dashboard-device-filters > .search-field { flex: 1; max-width: none; }
+  .dashboard-device-sort { flex: none; width: 8rem; white-space: nowrap; }
+  .dashboard-device-note { margin-top: calc(var(--field-gap) - var(--block-gap)); }
+  .dashboard-device-table :is(td, th)[data-metric] { position: relative; }
+  .dashboard-device-table thead th:first-child { width: 36%; }
+  .dashboard-device-table thead th:not(:first-child) > span + span { display: none; }
+  .dashboard-device-table tbody th { padding-block: .25rem; }
+  .dashboard-device-table thead th[aria-sort] { color: var(--selection-ink); }
+  .dashboard-device-table [data-metric="failedJobs"] .dashboard-cell,
+  .dashboard-device-table [data-metric="exceptionCalls"] .dashboard-cell { background: var(--danger); }
+  .dashboard-device-table .dashboard-cell { inset: auto .25rem .125rem; transform-origin: right; }
+  .dashboard-ranked-device {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: .625rem;
+    align-items: center;
+  }
+  .dashboard-ranked-device code {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dashboard-ranked-device span { color: var(--muted-foreground); font-weight: 400; overflow-wrap: anywhere; }
+  .dashboard-detail-body:has(.dashboard-device-table) { scrollbar-gutter: stable; }
+  .dashboard-device-table[data-complete] .dashboard-ranked-device code { white-space: normal; overflow-wrap: anywhere; }
+  @container (width < 53rem) {
+    .dashboard-ranked-device { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .dashboard-ranked-device span { font-size: .75rem; }
+    .dashboard-device-table :is(th, td) { padding-inline: .375rem; }
+    .dashboard-device-table thead th:first-child { width: 30%; }
+  }
+  @container (width < 40rem) {
+    .dashboard-device-table [data-metric]:not([data-compact]) { display: none; }
+    .dashboard-device-table thead th:first-child { width: 41%; }
+    .dashboard-device-table thead th:not(:first-child) > span:first-child { display: none; }
+    .dashboard-device-table thead th:not(:first-child) > span + span { display: inline; }
+    .dashboard-device-table thead th { font-size: .75rem; }
+    .dashboard-device-table thead th[data-compact]:not(:has(~ [data-compact])) { width: 23%; }
+    .dashboard-ranked-device code { font-size: .8125rem; }
+  }
+  @container (width < 24rem) {
+    .dashboard-device-table :is(th, td) { padding-inline: .25rem; }
+    .dashboard-device-table thead th:first-child { width: 40%; }
+    .dashboard-ranked-device code { font-size: .75rem; }
+    .dashboard-device-sort { width: 7rem; padding-inline: .375rem; font-size: .875rem; }
+  }
+  @media (width < 32rem) {
+    .dashboard-device-filters { margin-inline-end: calc(-1 * (var(--control-height) + .75rem)); gap: .5rem; }
+    .dashboard-device-filters .dashboard-device-sort { width: 7rem; padding-inline: .375rem; font-size: .875rem; }
+  }
+}

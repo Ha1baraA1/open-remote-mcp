@@ -1,0 +1,103 @@
+{
+  "type": "register",
+  "payload": {
+    "proto": 1,
+    "device_id": "node-a",
+    "agent": {
+      "version": "v1.2.3",
+      "os": "linux",
+      "arch": "amd64",
+      "variant": "standard",
+      "can_update": false
+    },
+    "host_env": {
+      "hostname": "node-a",
+      "os_user": "operator",
+      "instance_id": "8aa1cc94-ce97-4af9-a60b-bbb5079b3d77"
+    },
+    "facts": {
+      "workspace": "/work",
+      "shell": "/bin/sh",
+      "allowed_roots": [
+        "/work",
+        "/notes"
+      ],
+      "disabled_tools": [
+        "session_kill"
+      ],
+      "ask_tools": [
+        "write_file"
+      ]
+    },
+    "config": {
+      "capabilities": {
+        "config_schema": 1,
+        "managed_fields": [
+          {
+            "name": "workspace",
+            "apply": "hot"
+          }
+        ],
+        "shells": [
+          {
+            "path": "/bin/sh",
+            "family": "posix",
+            "source": "login",
+            "auto": true,
+            "supported": true
+          }
+        ]
+      },
+      "local_restrictions": {
+        "root_boundaries": null,
+        "deny_names": null,
+        "deny_paths": null,
+        "readonly_paths": null,
+        "deny_tools": null,
+        "ask_tools": [
+          "write_file"
+        ],
+        "shells": null
+      },
+      "state": {
+        "managed_state": "absent",
+        "config_version": 0,
+        "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "effective_config": {
+          "workspace": "/work",
+          "files": {
+            "allowed_roots": [],
+            "deny_names": [],
+            "deny_paths": [],
+            "readonly_paths": []
+          },
+          "search": {
+            "engine": "auto"
+          },
+          "terminal": {
+            "shell": "/bin/sh",
+            "login_env": false,
+            "env": {}
+          }
+        }
+      }
+    },
+    "isolated_paths": [
+      "/home/operator/.local/state/agent"
+    ],
+    "runtime": {
+      "debug": false,
+      "log_output": "stdout",
+      "default_log_directory": "/home/operator/.local/state/agent/logs"
+    },
+    "jobs": {
+      "active": [
+        "job-a",
+        "job-b"
+      ],
+      "pending_result": [
+        "job-c"
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "runtime.ack",
+  "id": "runtime-1",
+  "payload": {
+    "state": {
+      "debug": false,
+      "log_output": "stdout"
+    },
+    "isolated_paths": [
+      "/home/operator/.local/state/agent"
+    ]
+  }
+}

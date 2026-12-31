@@ -1,0 +1,104 @@
+@layer components {
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table :is(th, td) {
+    padding: .375rem .75rem;
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .data-table thead th {
+    background: var(--chrome);
+    color: var(--muted-foreground);
+    font-size: .75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .data-table th.actions-heading { text-align: end; }
+  .data-table tbody tr + tr :is(th, td) { border-top: 1px solid var(--divider); }
+  .data-table tbody tr:hover { background: color-mix(in srgb, var(--surface-hover) 75%, var(--card)); }
+  .data-table code { font-family: var(--font-mono); font-size: .8125rem; }
+
+  .table-surface {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--panel-radius);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+  .table-surface .data-table thead {
+    position: sticky;
+    top: 1px;
+    border-start-start-radius: calc(var(--panel-radius) - 1px);
+    border-start-end-radius: calc(var(--panel-radius) - 1px);
+    z-index: var(--z-sticky);
+    background: var(--card);
+    box-shadow: 0 -1px 0 var(--border), 0 1px 0 var(--border);
+  }
+  .table-surface .data-table thead th:first-child {
+    border-start-start-radius: calc(.75rem - 1px);
+  }
+  .table-surface .data-table thead th:last-child {
+    border-start-end-radius: calc(.75rem - 1px);
+  }
+  .table-surface .data-table tbody tr:last-child :is(th, td):first-child {
+    border-end-start-radius: calc(.75rem - 1px);
+  }
+  .table-surface .data-table tbody tr:last-child td:last-child {
+    border-end-end-radius: calc(.75rem - 1px);
+  }
+
+  /* Identity rows fit a narrower work area. Device and access lists own their layouts. */
+  @container work (width < 61rem) {
+    .table-surface:has(> .data-table:not(.device-compact-list, .access-table, .identity-table)) {
+      display: contents;
+      --table-rows: cards;
+    }
+  }
+  @container work (width < 40rem) {
+    .table-surface:has(> .identity-table) {
+      display: contents;
+      --table-rows: cards;
+    }
+  }
+  @container style(--table-rows: cards) {
+    .data-table {
+      &, tbody { display: grid; gap: var(--block-gap); }
+      thead:not(.selection-header), .selection-header th:not(:first-child) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .25rem .5rem;
+        padding: var(--block-gap) var(--panel-padding);
+        border: 1px solid var(--border);
+        border-radius: .75rem;
+        background: var(--card);
+      }
+      tbody tr + tr :is(th, td) { border-top: 0; }
+      tbody td { display: block; min-width: 0; padding: .25rem; }
+      tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: .125rem;
+        color: var(--muted-foreground);
+        font-size: .75rem;
+        font-weight: 500;
+      }
+    }
+  }
+}

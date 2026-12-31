@@ -1,0 +1,117 @@
+@layer pages {
+  .device-row.is-offline, .device-row.is-disabled {
+    background: color-mix(in srgb, var(--card) 72%, var(--background));
+  }
+  .device-compact-list { table-layout: fixed; }
+  .device-compact-list :is(th, td) { padding: .625rem .75rem; }
+  .device-compact-list th:nth-child(1) { width: 22%; }
+  .device-compact-list th:nth-child(2) { width: 13%; }
+  .device-compact-list th:nth-child(3) { width: 14%; }
+  .device-compact-list th:nth-child(4) { width: 19%; }
+  .device-compact-list th:nth-child(6) { width: 10.5rem; }
+  .device-row .device-identity { flex-wrap: nowrap; }
+  .device-row :is(.badge, .state-dot) { max-width: 100%; white-space: normal; }
+  .device-row .device-alerts { margin-top: .375rem; }
+  .device-config-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+  }
+  .device-row .device-config-button {
+    flex: none;
+    width: 2rem;
+    min-height: 2rem;
+    padding: 0;
+  }
+  .device-row-update-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin-top: .25rem;
+  }
+  .device-row-update-badges > .device-update-badge { padding-inline: .25rem; font-size: .75rem; }
+  .device-actions {
+    display: flex;
+    justify-content: end;
+    gap: .25rem;
+  }
+  .device-actions > .button {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    padding: 0;
+  }
+  .device-actions .device-policy-link { color: var(--muted-foreground); }
+  @container (46rem <= width < 56rem) {
+    .device-compact-list :is(th, td) { padding-inline: .5rem; }
+    .device-compact-list th:nth-child(1) { width: 20%; }
+    .device-compact-list th:nth-child(3) { width: 13%; }
+    .device-compact-list th:nth-child(4) { width: 16%; }
+  }
+  @container (width < 46rem) {
+    .table-surface:has(> .device-compact-list) {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .device-compact-list {
+      display: block;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .device-compact-list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .device-compact-list tbody { display: grid; gap: var(--block-gap); }
+    .device-row {
+      display: grid;
+      grid-template-columns: 1fr .55fr .55fr 1fr 2.25rem;
+      grid-template-areas: "name name state state menu" "visibility config config version version";
+      gap: .375rem .625rem;
+      padding: .625rem .875rem .875rem;
+      border: 1px solid var(--border);
+      border-radius: var(--panel-radius);
+      background: var(--card);
+      box-shadow: var(--shadow-card);
+    }
+    .device-compact-list td {
+      display: block;
+      min-width: 0;
+      padding: 0;
+    }
+    .device-row td:first-child { grid-area: name; align-self: center; }
+    .device-row td:nth-child(2) { grid-area: state; justify-self: end; align-self: center; }
+    .device-row td:nth-child(3) { grid-area: visibility; }
+    .device-row td:nth-child(4) { grid-area: config; }
+    .device-row td:nth-child(5) { grid-area: version; }
+    .device-row td:last-child { grid-area: menu; justify-self: end; }
+    .device-row .device-actions > :not(.device-more-btn) { display: none; }
+    .device-row .device-actions > .device-more-btn { width: 2.25rem; height: 2.25rem; }
+    .device-compact-list td:nth-child(n+3):not(:last-child)::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: .25rem;
+      color: var(--muted-foreground);
+      font-size: .75rem;
+      font-weight: 500;
+    }
+    .device-row + .device-row td { border-top: 0; }
+  }
+  @container (width < 27rem) {
+    .device-row {
+      grid-template-areas: "name name state state menu" "visibility visibility config config config" "version version version version version";
+    }
+  }
+}

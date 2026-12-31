@@ -1,0 +1,9 @@
+{
+  "type": "update.aborted",
+  "payload": {
+    "revision": 2,
+    "stage": "prepare",
+    "reason": "signature_invalid",
+    "message": "release signature validation failed"
+  }
+}

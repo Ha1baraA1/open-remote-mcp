@@ -1,0 +1,25 @@
+{
+  "device_id": "pc",
+  "hub_ws_url": "wss://agent.example.com/agent/connect",
+  "token_env": "REMOTE_MCP_AGENT_TOKEN",
+  "workspace": "/home/CHANGE_ME",
+  "files": {
+    "allowed_roots": ["/home/CHANGE_ME/dev", "/home/CHANGE_ME/Documents/notes"],
+    "deny_names": [],
+    "deny_paths": [],
+    "readonly_paths": []
+  },
+  "search": {"engine": "auto"},
+  "terminal": {"shell": "", "login_env": true, "env": {}},
+  "local_restrictions": {
+    "root_boundaries": ["/home/CHANGE_ME"],
+    "deny_names": [],
+    "deny_paths": [],
+    "readonly_paths": [],
+    "deny_tools": [],
+    "ask_tools": [],
+    "shells": []
+  },
+  "allowed_release_origins": ["https://releases.example.com"],
+  "memory_limit_mib": 0
+}

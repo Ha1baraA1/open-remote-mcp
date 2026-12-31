@@ -1,0 +1,86 @@
+@layer pages {
+  .token-table th:first-child { width: 25%; }
+  .token-table th:nth-child(2) { width: 5rem; }
+  .token-table th:nth-child(3) { width: 19%; }
+  .token-table th:nth-child(5) { width: 7.5rem; }
+  .token-table th:nth-child(6) { width: 8rem; }
+  .token-card-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .token-tools { min-width: 0; max-width: 100%; }
+  .token-tools summary { cursor: pointer; }
+  .token-tools code { display: block; margin-top: .25rem; color: var(--muted-foreground); font-size: .75rem; }
+  .token-table .badge { white-space: normal; max-width: 100%; }
+  @container work (width < 52rem) {
+    .token-table th:first-child { width: 33%; }
+    .token-table th:nth-child(3) { width: auto; }
+    .token-table th:nth-child(6) { width: 7rem; }
+  }
+
+  .token-create-summary {
+    flex: 1 0 100%;
+    display: grid;
+    gap: .125rem;
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  .token-devices { min-width: 0; font-size: .875rem; }
+  .token-devices .hint { margin-block: .5rem; }
+  .token-create-basic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    gap: .75rem 1rem;
+    width: 100%;
+    align-items: start;
+  }
+
+  .token-scope-group {
+    padding-top: .75rem;
+    border-top: 1px solid var(--divider);
+    gap: .5rem;
+  }
+
+  .token-tool-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+  }
+
+  .token-tool-presets .inline-copy-row {
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .token-tool-groups {
+    display: grid;
+    gap: .5rem;
+    padding-top: .25rem;
+  }
+
+  .token-tool-group {
+    display: grid;
+    gap: .25rem;
+  }
+
+  .token-tool-choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem .875rem;
+    font-size: .8125rem;
+  }
+
+  .token-usage .tabs { margin-block: .75rem; }
+
+  @media (width <= 32rem) {
+    .token-create-basic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .token-usage .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .token-usage .tab { white-space: normal; }
+  }
+}

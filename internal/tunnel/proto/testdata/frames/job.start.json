@@ -1,0 +1,15 @@
+{
+  "type": "job.start",
+  "id": "job-1",
+  "payload": {
+    "name": "run_command",
+    "args": {
+      "command": "printf hello"
+    },
+    "timeout_seconds": 7,
+    "trace": {
+      "request_id": "request-1",
+      "grant_id": "grant-1"
+    }
+  }
+}
